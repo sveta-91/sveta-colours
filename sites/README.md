@@ -45,7 +45,7 @@ One folder per artist. `index.html` is shared code plus one generated block
   here, keyed by `data-medium="watercolor" | "other"` on cards, the home
   painting and the painting window.
 - **`texts/`** (Olga): backup copies of the long texts, `[label]` format as in the root `texts/`; `texts/ru/` in Russian.
-- **`images/`** (Olga): portrait fallback and og image, once she sends them.
+- **`images/`** (Olga): `hero-studio-phone.jpg` (phone home backdrop, `heroBackdrop` in site.json); portrait fallback and og image once she sends them. Copied to the site root as `images/`.
 
 ## Commands
 
