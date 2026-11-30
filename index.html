@@ -151,6 +151,7 @@ const SITE = {
     "width": 604,
     "height": 572
   },
+  "heroBackdrop": "images/hero-studio-phone.jpg",
   "strings": {
     "logoLabel": "Sveta Colours — home",
     "navNote": "Original paintings<br>Thornhill, Ontario",
@@ -1895,15 +1896,16 @@ footer {
   }
   .hero-collage {
     position: absolute;
-    inset: -24px;
+    inset: -8px;
     z-index: -2;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: 1fr;
-    gap: 10px;
-    filter: blur(3px) saturate(0.75);
+    display: block;
+    width: calc(100% + 16px);
+    height: calc(100% + 16px);
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+    filter: blur(2px) saturate(0.8);
   }
-  .hero-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
   /* the wash: background colour over the collage, so dark text reads */
   .hero.has-collage .hero-text::before {
     content: "";
@@ -1911,7 +1913,7 @@ footer {
     inset: 0;
     z-index: -1;
     background: var(--bg);
-    opacity: 0.7;
+    opacity: 0.65;
   }
   .hero.has-collage .hero-title { font-size: clamp(2.2rem, 10vw, 2.8rem); }
   .hero.has-collage .hero-lede,
@@ -3564,14 +3566,11 @@ function renderHero() {
          aria-label="${t('Open details for {0}', heroPiece.title)}">${heroImageHTML}</button>`
     : `<div class="hero-image-wrap" data-medium="${mediumKind(heroPiece)}" style="--hero-ratio: ${heroRatio};">${heroImageHTML}</div>`;
 
-  // Phones only (CSS hides it above 768px; lazy images there are never
-  // fetched): a soft, blurred collage of her paintings behind the words,
-  // in place of the portrait. Sheet order, up to 12 with an image.
-  const collage = PAINTINGS.filter(p => p.image).slice(0, 12);
-  const collageHTML = collage.length >= 4
-    ? `<div class="hero-collage" aria-hidden="true">${collage.map(p =>
-        `<img src="${p.image}${p.image.indexOf('lh3.googleusercontent.com') !== -1 ? '=w300' : ''}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
-      ).join('')}</div>`
+  // Phones only (CSS hides it above 768px; a lazy hidden image is never
+  // fetched): the site's backdrop picture behind the words, washed out,
+  // in place of the portrait. Per site: SITE.heroBackdrop in site.json.
+  const collageHTML = SITE.heroBackdrop
+    ? `<img class="hero-collage" src="${SITE.heroBackdrop}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
     : '';
 
   return `
