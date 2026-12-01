@@ -1,6 +1,6 @@
 # Per-painting pages: Cloudflare Worker plan
 
-Status: **planned, not started** (written 2026-11-12). Nothing here is live.
+Status: **live since 2026-11-30** (#4, #6, #7, #8). Written 2026-11-12 as the plan; `worker/README.md` has how it runs now.
 
 ## Goal
 

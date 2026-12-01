@@ -28,5 +28,5 @@ dist/
 
 # Cloudflare Worker (#7): npm packages and wrangler state
 worker/node_modules/
-worker/**/.wrangler/
+**/.wrangler/
 worker/.dev.vars

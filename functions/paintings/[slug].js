@@ -1,9 +1,9 @@
 // olgazai.com is a Cloudflare Pages project in Olga's account, so a Worker in
-// Sveta's account can't route it. Same code as a Pages Function instead. NOT live:
-// #8 copies pages-function/functions/ to the repo root (Pages' functions dir) after
-// Sveta says yes; until then this file is only here. /sitemap.xml: functions/sitemap.xml.js.
-import SITES from '../../../src/sites.json';
-import { paintingPage } from '../../../src/core.js';
+// Sveta's account can't route it: the same code (worker/src/core.js) runs here as a
+// Pages Function. Live since 2026-11-30 (#8). GitHub Pages (sveta-colours.com)
+// ignores this folder; its /paintings/* go to the Worker. /sitemap.xml: ../sitemap.xml.js.
+import SITES from '../../worker/src/sites.json';
+import { paintingPage } from '../../worker/src/core.js';
 
 export async function onRequestGet({ request, env, waitUntil }) {
   const site = SITES.olga;

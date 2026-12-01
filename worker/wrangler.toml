@@ -3,16 +3,17 @@ name = "sveta-colours-pages"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-# Added in #8, after Sveta says yes (www proxied, SSL "Full"):
-# routes = [
-#   { pattern = "www.sveta-colours.com/paintings/*", zone_name = "sveta-colours.com" },
-#   { pattern = "www.sveta-colours.com/sitemap.xml", zone_name = "sveta-colours.com" },
-# ]
-# and in the dashboard: route failure mode "fail open".
+# Live since 2026-11-30 (#8, Sveta said yes). Routes act only while www is proxied
+# (orange cloud); SSL mode "Full"; route failure mode "fail open" (dashboard).
+account_id = "a669649f5aec1bede2c4eb1a47c70989"   # Sveta.colours@gmail.com's Account
+workers_dev = false                               # no public *.workers.dev copy
+routes = [
+  { pattern = "www.sveta-colours.com/paintings/*", zone_name = "sveta-colours.com" },
+  { pattern = "www.sveta-colours.com/sitemap.xml", zone_name = "sveta-colours.com" },
+]
 
 [dev]
 port = 8796   # 8787 and 8765 are taken by other local projects
 
-[vars]
-# wrangler dev only: which site to serve on localhost (production picks by host)
-SITE = "sveta"
+# Local runs: npx wrangler dev --var SITE:sveta  (production picks the site by host;
+# no [vars] here, so nothing dev-only is deployed)

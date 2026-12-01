@@ -14,6 +14,11 @@ export default {
     const url = new URL(request.url);
     const site = siteFor(url, env);
     if (!site) return fetch(request);                                    // not ours: pass through
+    // GitHub Pages redirected http → https before the proxy; keep doing that here.
+    if (url.protocol === 'http:' && site.hosts.includes(url.host)) {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
     const shell = async () => {
       const r = await fetch(site.origin + '/', { cf: { cacheTtl: 300 } });
       if (!r.ok) throw new Error('shell ' + r.status);

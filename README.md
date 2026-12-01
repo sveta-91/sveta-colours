@@ -42,9 +42,9 @@ docs/
   english-site-text-review.md     — approved English homepage, process and footer copy with publication decisions
   watermark-removal-playbook.md  — techniques for clearing watermarks off artwork photos
   superpowers/                   — design/spec docs and rewrite plans
+functions/                       — Cloudflare Pages Functions for olgazai.com (same code as worker/src/core.js); GitHub Pages ignores it
 worker/                          — Cloudflare Worker (#7): per-painting <head>, JSON-LD, sitemap for /paintings/<slug>; README has run/test/go-live
   src/core.js                    — shared logic (CSV, head, rewriter, sitemap); src/index.js the Worker for sveta-colours.com
-  pages-function/functions/      — the same for olgazai.com as a Pages Function (not live until #8)
 scripts/
   audit_gallery.py               — read-only pre-deploy audit of the gallery sheet data (`--site` required)
   build_site.py                  — render a site's SITE block: `sveta --root` (root index.html), `olga` (→ dist/), `--check`
