@@ -441,6 +441,21 @@ and grep for it everywhere.
 
 ---
 
+## Traffic (Umami, #9)
+
+Umami Cloud (free Hobby plan, account sveta.colours@gmail.com, since 2026-11-30).
+Cookie-free, so no consent banner. Switch: `site.analytics.umamiWebsiteId` in
+`sites/<name>/site.json`; empty = no tracker (olgazai.com until Olga has her own
+account). The tracker is injected by `loadAnalytics()` with `data-domains` set to
+the site's own domain, so localhost and previews never count.
+
+- Page views come from the tracker itself, including `/paintings/<slug>`.
+- `track(name, data)` adds: `painting-quick-view` (slug), `inquiry-open`,
+  `inquiry-sent` (intent, painting), `language-switch`. `buy-click` comes with #11.
+- `/admin/` top bar: "Traffic ↗" (the Umami dashboard, needs the login) and a
+  switch that keeps the current browser out of the numbers (`localStorage
+  'umami.disabled'`, shared with the site: same origin).
+
 ## Verification process
 
 We used Selenium 4.44 in `tools/image_pipeline/.venv` to verify every UI

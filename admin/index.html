@@ -1492,6 +1492,27 @@ function siteBlock(html){
   d.innerHTML = `<div style="background:#fff;color:#14130F;padding:28px 32px;max-width:520px;border-radius:6px">${html}</div>`;
   document.body.appendChild(d);
 }
+// Traffic (#9): link to the site's Umami dashboard, and a switch that keeps this
+// browser's visits out of the numbers (Umami honours localStorage 'umami.disabled';
+// /admin/ shares localStorage with the site because it's the same origin).
+function trafficControls(bar){
+  const a = SITE_CFG.site.analytics || {};
+  if (!a.umamiWebsiteId) return;
+  const span = document.createElement('span');
+  const render = () => {
+    const off = localStorage.getItem('umami.disabled') === '1';
+    span.innerHTML = ` · <a style="color:inherit" href="${a.dashboardUrl}" target="_blank" rel="noopener">Traffic ↗</a>`
+      + ` · <button type="button" id="trafficSelf" style="font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:3px;padding:0 6px;cursor:pointer">`
+      + (off ? 'This browser is not counted (count it)' : 'This browser is counted (stop counting)') + `</button>`;
+    span.querySelector('#trafficSelf').onclick = () => {
+      if (off) localStorage.removeItem('umami.disabled'); else localStorage.setItem('umami.disabled', '1');
+      render();
+    };
+  };
+  render();
+  bar.appendChild(span);
+}
+
 async function loadSite(){
   const pick = '<p><a href="?site=sveta">Sveta Colours</a> · <a href="?site=olga">Olga Zai</a></p>';
   if (!/^[a-z0-9-]+$/.test(SITE_NAME)) {
@@ -1517,6 +1538,7 @@ async function loadSite(){
   bar.style.cssText = 'padding:6px 16px;font:13px/1.4 system-ui,sans-serif;background:#14130F;color:#F7F5EF';
   bar.innerHTML = `Publishing to <b>${SITE_CFG.site.name}</b> · ${SITE_URL} · sheet ${SHEET_ID || '—'} ${HOST_SITE ? '' : `· <a style="color:inherit" href="?site=${SITE_NAME === 'sveta' ? 'olga' : 'sveta'}">switch site</a>`}`;
   document.body.prepend(bar);
+  trafficControls(bar);
   const gaps = ['sheetId', 'driveFolder'].filter(k => !t[k]).concat(PUBLISHED_CSV ? [] : ['site.sheetCsvUrl']);
   if (gaps.length) siteBlock(`<h2 style="margin:0 0 8px">${SITE_CFG.site.name}: not set up yet</h2><p>sites/${SITE_NAME}/site.json still has empty: ${gaps.join(', ')}. Fill them in when the artist sends the links.</p>` + pick);
   else if (!IS_LOCAL) showSignInGate();

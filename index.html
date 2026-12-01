@@ -108,6 +108,10 @@
 const SITE = {
   "name": "Sveta Colours",
   "domain": "sveta-colours.com",
+  "analytics": {
+    "umamiWebsiteId": "33c66e2a-0721-43d2-9a36-38fbe0720100",
+    "dashboardUrl": "https://cloud.umami.is/analytics/us/websites/33c66e2a-0721-43d2-9a36-38fbe0720100"
+  },
   "artist": {
     "name": "Sveta",
     "location": "Thornhill, Ontario, Canada",
@@ -2356,6 +2360,7 @@ function mediumLabel(p) {
   return capitalize(m);
 }
 function setLang(l) {
+  track('language-switch', { to: l });
   try { localStorage.setItem('lang', l); } catch (e) { /* private mode */ }
   const u = new URL(location.href);
   if (l === 'en') u.searchParams.delete('lang'); else u.searchParams.set('lang', l);
@@ -2421,6 +2426,25 @@ const CURRENCY = SITE.currency;
 const CURRENCY_CODE = SITE.currencyCode;
 // The shipping line under the modal price. Wording only, no policy beyond the FAQ.
 const SHIPPING_NOTE = SITE.strings.shippingNote;
+
+/* TRAFFIC (#9): Umami Cloud, cookie-free, so no consent banner. On only for a
+   site whose site.json has analytics.umamiWebsiteId; data-domains keeps local
+   and preview runs out of the numbers. Page views (including /paintings/<slug>)
+   are counted by the tracker itself; track() adds the clicks that matter.
+   Sveta's own browsers: /admin/ sets localStorage 'umami.disabled'. */
+(function loadAnalytics() {
+  const id = SITE.analytics && SITE.analytics.umamiWebsiteId;
+  if (!id) return;
+  const s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://cloud.umami.is/script.js';
+  s.dataset.websiteId = id;
+  s.dataset.domains = [SITE.domain, 'www.' + SITE.domain].join(',');
+  document.head.appendChild(s);
+})();
+function track(name, data) {
+  try { if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data); } catch (e) { /* never break the page */ }
+}
 // Inquiry form endpoint (Formspree-compatible: POST JSON, {ok:true} back).
 // Empty → the modal shows the email address + Copy instead of the form.
 // To turn on: create a form at formspree.io for the studio address and
@@ -3096,6 +3120,7 @@ function openModal(id, opts) {
   // when called from a popstate handler (we're already at the right URL) or
   // when called from the initial direct-link hydration path.
   if (opts.pushHistory) {
+    track('painting-quick-view', { slug: paintingSlug(p) });
     try {
       history.pushState({ paintingId: id }, '', paintingPath(p));
     } catch (e) { /* private mode, opaque origin, etc. — non-fatal */ }
@@ -3241,6 +3266,7 @@ function inquiryHTML(p, subjectText) {
 
 function openInquiry() {
   const form = document.getElementById('inquiryForm');
+  track('inquiry-open', { painting: form ? (form.querySelector('[name=painting]') || {}).value : '' });
   const toggle = document.querySelector('.inquiry-toggle');
   if (!form) return;
   form.hidden = false;
@@ -3273,6 +3299,7 @@ async function sendInquiry(e) {
     // Apps Script answers 200 even on failure; the verdict is in the body.
     const reply = await res.json().catch(() => ({}));
     if (!reply.ok) throw new Error(reply.error || 'no confirmation');
+    track('inquiry-sent', { intent: data.intent || '', painting: data.painting || '' });
     const to = data.email.replace(/</g, '&lt;');
     form.innerHTML = RU
       ? `<div class="inquiry-done">Спасибо! Сообщение получено, я отвечу на ${to} ${SITE.strings.replyWhen}.</div>`
