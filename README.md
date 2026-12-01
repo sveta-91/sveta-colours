@@ -29,6 +29,8 @@ docs/
   roadmap.md                     — image pipeline implementation roadmap
   photo-manager-setup.md         — one-time Google setup + acceptance checklist
   painting-pages-plan.md         — planned: /paintings/<slug> pages with link previews via a Cloudflare Worker
+  site-extensions-plan.md        — agreed plan: full painting pages, Umami traffic, Stripe for originals; Saatchi + 103-site survey
+  plans/backlog.md               — epic/ticket ids → GitHub issue numbers (#1–#13)
   olgazai-plan.md                — planned: second site olgazai.com from the same code (shared index.html + per-site block)
   new-artist-onboarding.md       — runbook for the next artist's site: kit → Drive → sheet/Docs → form → Cloudflare, who does each step
   portfolio-playbook.md          — how to build a similar site from scratch; ends with "Extending the site" (backend plan)
