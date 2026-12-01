@@ -156,10 +156,6 @@ const SITE = {
     "logoLabel": "Sveta Colours — home",
     "navNote": "Original paintings<br>Thornhill, Ontario",
     "shippingNote": "Shipping quoted to your address. Insured, from Canada.",
-    "paintingNotes": [
-      "One painting, not a print",
-      "Painted in Thornhill, Ontario"
-    ],
     "replyNote": "Replies within a day or two.",
     "replyWhen": "within a day or two",
     "contactLede": "A question, a commission, a studio visit. I usually answer within a day or two.",
@@ -181,10 +177,6 @@ const SITE = {
     "logoLabel": "Sveta Colours — на главную",
     "navNote": "Живопись Светы<br>Торнхилл, Онтарио",
     "shippingNote": "Отправляю из Канады со страховкой. Стоимость доставки рассчитаю по вашему адресу.",
-    "paintingNotes": [
-      "Одна картина, не репродукция",
-      "Написана в Торнхилле, Онтарио"
-    ],
     "replyNote": "Обычно отвечаю за день-два.",
     "replyWhen": "в течение дня-двух",
     "contactLede": "Хотите спросить о картине, обсудить заказ или заглянуть в мастерскую? Напишите мне. Обычно отвечаю за день-два.",
@@ -4301,7 +4293,9 @@ function renderPaintingPage(p) {
   const price = p.sold
     ? `<div class="pp-price sold">${t('Sold')}</div>`
     : (p.price ? `<div class="pp-price">${CURRENCY}${p.price.toLocaleString()}<span class="price-code">${CURRENCY_CODE}</span></div>` : '');
-  const notes = (SITE.strings.paintingNotes || []).concat(p.sold ? [] : [SHIPPING_NOTE]).filter(Boolean);
+  // Under the button: only the site's shipping line, and only while it's for sale
+  // (Sveta removed the drafted "one painting" / "painted in" lines, 2026-11-30).
+  const notes = p.sold ? [] : [SHIPPING_NOTE].filter(Boolean);
 
   const rows = [];
   const dims = formatDimensions(p); if (dims) rows.push(['Size', dims]);
