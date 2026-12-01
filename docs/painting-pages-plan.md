@@ -112,6 +112,7 @@ Each step can be shipped alone. Steps 1–4 are local only; step 5 changes the l
 
 ### 3. `index.html`: open a painting from the path
 
+- **Done 2026-11-30 (#4): 3a, 3b and the fallback below.**
 - **3a.** On load, if `location.pathname` is `/paintings/<slug>`, open that
   painting, exactly as `hydrateFromHash` does for `#painting/<slug>`. Hash
   links keep working.

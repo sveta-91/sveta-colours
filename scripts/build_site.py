@@ -205,7 +205,7 @@ def main():
     if args.dev_csv and not Path(args.dev_csv).is_file():
         ap.error(f'--dev-csv: no file {args.dev_csv}')
     if args.dev_csv:
-        cfg['site']['sheetCsvUrl'] = 'data/paintings.csv'
+        cfg['site']['sheetCsvUrl'] = '/data/paintings.csv'
     if args.strict:
         # The theme must pass the contrast check before it can deploy.
         import subprocess

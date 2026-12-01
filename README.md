@@ -8,6 +8,7 @@ Personal art portfolio site + local image-processing tooling for Sveta.
 index.html                       — main portfolio page (editorial gallery); shared code + Sveta's generated SITE block
 favicon.ico                      — root favicon (legacy auto-request)
 CNAME                            — custom domain for GitHub Pages
+404.html                         — GitHub Pages fallback: /paintings/<slug> → /#painting/<slug> (the app restores the path); else "Page not found"
 icons/                           — favicon assets (SVG + multi-size PNG)
 texts/                           — backup copies of the long site texts ([label] blocks); the live source is 3 published Google Docs (SITE.textDocs)
   home.txt                       — [headline], [under headline], [from the studio], [on painting]

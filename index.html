@@ -2144,21 +2144,21 @@ body.cursor-hide * { cursor: none !important; }
 <!-- Navigation -->
 <nav aria-label="Primary" data-i18n-aria>
   <div class="nav-inner">
-    <a href="#home" class="logo" onclick="event.preventDefault(); showPage('home');" aria-label="Sveta Colours — home" data-site-aria="logoLabel">
+    <a href="/#home" class="logo" onclick="event.preventDefault(); showPage('home');" aria-label="Sveta Colours — home" data-site-aria="logoLabel">
       <span data-site-text="name">Sveta Colours</span>
     </a>
     <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle menu" data-i18n-aria aria-expanded="false" aria-controls="navLinks">
       <span></span><span></span><span></span>
     </button>
     <ul class="nav-links" id="navLinks">
-      <li><a href="#home" data-page="home" onclick="event.preventDefault(); showPage('home'); closeMenu();" data-i18n>Home</a></li>
-      <li><a href="#recent" data-page="recent" onclick="event.preventDefault(); showPage('recent'); closeMenu();" data-i18n>Recent</a></li>
-      <li><a href="#collections" data-page="collections" onclick="event.preventDefault(); showPage('collections'); closeMenu();" data-i18n>Collections</a></li>
+      <li><a href="/#home" data-page="home" onclick="event.preventDefault(); showPage('home'); closeMenu();" data-i18n>Home</a></li>
+      <li><a href="/#recent" data-page="recent" onclick="event.preventDefault(); showPage('recent'); closeMenu();" data-i18n>Recent</a></li>
+      <li><a href="/#collections" data-page="collections" onclick="event.preventDefault(); showPage('collections'); closeMenu();" data-i18n>Collections</a></li>
       <li class="nav-coll-li"><ul class="nav-colls" id="navCollections" aria-label="Collections" data-i18n-aria></ul></li>
-      <li><a href="#paintings" data-page="paintings" onclick="event.preventDefault(); showPage('paintings'); closeMenu();" data-i18n>All Paintings</a></li>
-      <li><a href="#cards" data-page="cards" onclick="event.preventDefault(); showPage('cards'); closeMenu();" data-i18n>Greeting Cards</a></li>
-      <li><a href="#about" data-page="about" onclick="event.preventDefault(); showPage('about'); closeMenu();" data-i18n>About</a></li>
-      <li><a href="#faq" data-page="faq" onclick="event.preventDefault(); showPage('faq'); closeMenu();" data-i18n>FAQ</a></li>
+      <li><a href="/#paintings" data-page="paintings" onclick="event.preventDefault(); showPage('paintings'); closeMenu();" data-i18n>All Paintings</a></li>
+      <li><a href="/#cards" data-page="cards" onclick="event.preventDefault(); showPage('cards'); closeMenu();" data-i18n>Greeting Cards</a></li>
+      <li><a href="/#about" data-page="about" onclick="event.preventDefault(); showPage('about'); closeMenu();" data-i18n>About</a></li>
+      <li><a href="/#faq" data-page="faq" onclick="event.preventDefault(); showPage('faq'); closeMenu();" data-i18n>FAQ</a></li>
     </ul>
     <div class="lang-switch" id="langSwitch" role="group" aria-label="Language" data-i18n-aria hidden></div>
     <p class="nav-note" data-site-html="navNote">Original paintings<br>Thornhill, Ontario</p>
@@ -2371,7 +2371,7 @@ const SHEET_CSV_URL = SITE.sheetCsvUrl;
 // Format: a "[label]" line, then the text. Blank line = new paragraph,
 // single line break = line break. Missing/empty block → that spot is hidden.
 // Step 2 (done): read first from published Google Docs (TEXT_DOCS); texts/ is the backup.
-const TEXTS_BASE = 'texts/';
+const TEXTS_BASE = '/texts/';  // absolute: the page is also served at /paintings/<slug>
 const TEXT_LABELS = {
   home:  ['headline', 'under headline', 'from the studio', 'on painting'],
   about: ['about'],
@@ -2672,18 +2672,36 @@ const SIMPLE_ROUTES = ['recent', 'paintings', 'collections', 'cards', 'about', '
    which silently retargeted every shared link. A missing slug falls back to
    slugify(title), the same rule the sheet's slugs were made with. */
 function paintingSlug(p) { return (p && (p.slug || slugify(p.titleEn || p.title))) || ''; }
-function paintingHash(p) { return '#painting/' + paintingSlug(p); }
+// A painting's own address is /paintings/<slug> (keeps ?lang=…). On GitHub Pages
+// that path reaches 404.html, which sends the visitor to /#painting/<slug>;
+// Cloudflare Pages serves index.html for it directly. Old #painting/<slug>
+// links still open the painting, and the address is then upgraded to the path.
+function paintingPath(p) { return '/paintings/' + encodeURIComponent(paintingSlug(p)) + window.location.search; }
+
+function paintingBySlug(key) {
+  try { key = decodeURIComponent(key); } catch (e) { /* keep raw */ }
+  return PAINTINGS.concat(CARDS).find(x => paintingSlug(x) === key.toLowerCase()) || null;
+}
 
 // The painting a #painting/<slug> hash points at, or null. Old numeric links
 // (#painting/10) are not supported: none were shared, and the painting list
 // stays free to change with no painting data in the code.
 function paintingFromHash(hash) {
   const m = (hash || '').match(/^#painting\/([^/?#]+)$/);
-  if (!m) return null;
-  let key = m[1];
-  try { key = decodeURIComponent(key); } catch (e) { /* keep raw */ }
-  return PAINTINGS.concat(CARDS).find(x => paintingSlug(x) === key.toLowerCase()) || null;
+  return m ? paintingBySlug(m[1]) : null;
 }
+
+const PAINTING_PATH_RE = /^\/paintings\/([^/?#]+)\/?$/;
+function isPaintingPath() { return PAINTING_PATH_RE.test(window.location.pathname); }
+
+// The painting the current address points at: the path first, then the old hash.
+function paintingFromLocation() {
+  const m = window.location.pathname.match(PAINTING_PATH_RE);
+  return m ? paintingBySlug(m[1]) : paintingFromHash(window.location.hash);
+}
+
+// A site.json path like "images/x.jpg" from the site root, so it also works on /paintings/<slug>.
+function rootURL(u) { return !u || /^([a-z]+:|\/)/i.test(u) ? u : '/' + u; }
 
 function slugify(name) {
   return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -2717,8 +2735,9 @@ function pageFromHash(hash) {
   return null;
 }
 
+// Pages live at the site root; a painting path (/paintings/<slug>) is never a page.
 function pageURL(page) {
-  return window.location.pathname + window.location.search + hashForPage(page);
+  return '/' + window.location.search + hashForPage(page);
 }
 
 function showPage(page, opts) {
@@ -2935,7 +2954,7 @@ function cardHTML(p) {
     ? t('Open details for {0}, sold', p.title)
     : t('Open details for {0}', p.title) + (p.price ? ', ' + CURRENCY + p.price + ' ' + CURRENCY_CODE : '');
   return `
-    <a data-medium="${mediumKind(p)}" class="painting-card reveal${p.sold ? ' is-sold' : ''}" href="${paintingHash(p)}" data-card-id="${p.id}"${dataSize}${dataOrient} style="grid-row: span ${span};" onclick="return cardClick(event, ${p.id});" aria-label="${aria}">
+    <a data-medium="${mediumKind(p)}" class="painting-card reveal${p.sold ? ' is-sold' : ''}" href="${paintingPath(p)}" data-card-id="${p.id}"${dataSize}${dataOrient} style="grid-row: span ${span};" onclick="return cardClick(event, ${p.id});" aria-label="${aria}">
       <div class="card-image">
         <div class="card-image-inner" style="--ratio: ${ratio};">${paintingImage(p)}</div>
       </div>
@@ -3003,7 +3022,7 @@ function openModal(id, opts) {
   // when called from the initial direct-link hydration path.
   if (opts.pushHistory) {
     try {
-      history.pushState({ paintingId: id }, '', paintingHash(p));
+      history.pushState({ paintingId: id }, '', paintingPath(p));
     } catch (e) { /* private mode, opaque origin, etc. — non-fatal */ }
   }
 
@@ -3314,7 +3333,7 @@ function closeModal(fromPopstate) {
     try {
       if (history.state && history.state.paintingId) {
         history.back();
-      } else if (/#painting\//.test(window.location.hash)) {
+      } else if (isPaintingPath() || /#painting\//.test(window.location.hash)) {
         history.replaceState({ page: currentPage }, '', pageURL(currentPage));
       }
     } catch (e) { /* non-fatal */ }
@@ -3329,9 +3348,10 @@ function closeModal(fromPopstate) {
 // popstate: drive the modal from the URL. If the hash resolves to a painting,
 // open it (without re-pushing); else close any open modal.
 window.addEventListener('popstate', () => {
-  const p = paintingFromHash(window.location.hash);
+  const p = paintingFromLocation();
   if (p) {
     openModal(p.id, { pushHistory: false });
+    upgradePaintingAddress(p);
     return;
   }
   closeModal(true);
@@ -3342,8 +3362,16 @@ window.addEventListener('popstate', () => {
 // Direct-link arrival: if the page loads with #painting/<slug>, open that modal
 // once paintings are available. Called from loadFromSheet / the no-Sheet boot.
 function hydrateFromHash() {
-  const p = paintingFromHash(window.location.hash);
-  if (p) openModal(p.id, { pushHistory: false });
+  const p = paintingFromLocation();
+  if (!p) return;
+  openModal(p.id, { pushHistory: false });
+  upgradePaintingAddress(p);
+}
+
+// Old #painting/<slug> link (or the 404.html hop): show the painting's own path.
+function upgradePaintingAddress(p) {
+  if (isPaintingPath()) return;
+  try { history.replaceState(null, '', paintingPath(p)); } catch (e) { /* non-fatal */ }
 }
 
 document.getElementById('modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
@@ -3570,14 +3598,14 @@ function renderHero() {
   // fetched): the site's backdrop picture behind the words, washed out,
   // in place of the portrait. Per site: SITE.heroBackdrop in site.json.
   const collageHTML = SITE.heroBackdrop
-    ? `<img class="hero-collage" src="${SITE.heroBackdrop}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
+    ? `<img class="hero-collage" src="${rootURL(SITE.heroBackdrop)}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
     : '';
 
   return `
     <section class="hero${collageHTML ? ' has-collage' : ''}" aria-label="${t('Featured painting')}">
       <div class="hero-text">
         ${collageHTML}
-        ${SITE.portrait ? `<img class="hero-portrait" src="${SITE.portrait.src}" onerror="this.onerror=null; this.src='${SITE.portrait.fallback}'" alt="${SITE.portrait.alt}" width="${SITE.portrait.width}" height="${SITE.portrait.height}" fetchpriority="high">` : ''}
+        ${SITE.portrait ? `<img class="hero-portrait" src="${rootURL(SITE.portrait.src)}" onerror="this.onerror=null; this.src='${rootURL(SITE.portrait.fallback)}'" alt="${SITE.portrait.alt}" width="${SITE.portrait.width}" height="${SITE.portrait.height}" fetchpriority="high">` : ''}
         ${textBlock('home', 'headline') ? `<h1 class="hero-title">${textLines(textBlock('home', 'headline'))}</h1>` : ''}
         ${textBlock('home', 'under headline') ? `<p class="hero-lede">${textBlock('home', 'under headline').split('\n').map(l => l.trim()).filter(Boolean).map(l => `<span>${escText(l)}</span>`).join(' ')}</p>` : ''}
         ${creditStat ? `<p class="hero-stat">${creditStat}</p>` : ''}
@@ -3610,7 +3638,7 @@ function renderHome() {
           ${featured.map(cardHTML).join('')}
         </div>
         <div style="margin-top: 2rem; text-align: center;">
-          <a href="#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('See all paintings')}</a>
+          <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('See all paintings')}</a>
         </div>
       </div>
     </section>
@@ -3653,7 +3681,7 @@ function renderHome() {
         </div>
         <div class="about-preview reveal">
           ${renderAboutPreview()}
-          <a href="#about" class="link link-arrow" onclick="event.preventDefault(); showPage('about');" style="margin-top: 0.5rem; display: inline-block;">${t('Read more')}</a>
+          <a href="/#about" class="link link-arrow" onclick="event.preventDefault(); showPage('about');" style="margin-top: 0.5rem; display: inline-block;">${t('Read more')}</a>
         </div>
       </div>
     </section>
@@ -3837,7 +3865,7 @@ function renderPaintings() {
 
   return `
     <div class="collection-header">
-      <a href="#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('All paintings')}</h1>
       <p>${SITE.strings.worksIntro}</p>
     </div>
@@ -3853,14 +3881,14 @@ function renderRecent() {
   const items = selectFeatured(PAINTINGS, 6, null);
   return `
     <div class="collection-header">
-      <a href="#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('Recent')}</h1>
       <p>${t('The latest from the studio.')}</p>
     </div>
     <section><div class="section-inner">
       <div class="gallery-grid" data-masonry>${items.map(cardHTML).join('')}</div>
       <div style="margin-top: 2.5rem; text-align: center;">
-        <a href="#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a>
+        <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a>
       </div>
     </div></section>
     ${renderContactSection()}
@@ -3872,7 +3900,7 @@ function renderCards() {
   const emptyMsg = `<p style="text-align:center;color:var(--text-muted);font-family:var(--font-body);font-size:1.05rem;padding:2rem;">${t('Greeting cards are coming soon.')}</p>`;
   return `
     <div class="collection-header">
-      <a href="#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('Greeting Cards')}</h1>
     </div>
     <section style="padding-top: 1rem;">
@@ -3935,7 +3963,7 @@ function collectionTabHTML(name, activeName) {
   const page = 'collection:' + encodeURIComponent(name);
   const count = PAINTINGS.filter(p => (p.collections || []).includes(name)).length;
   const active = name === activeName;
-  return `<li><a class="coll-tab${active ? ' active' : ''}" href="${hashForPage(page)}"${active ? ' aria-current="page"' : ''} onclick="event.preventDefault(); showPage('${page}'); closeMenu();">
+  return `<li><a class="coll-tab${active ? ' active' : ''}" href="/${hashForPage(page)}"${active ? ' aria-current="page"' : ''} onclick="event.preventDefault(); showPage('${page}'); closeMenu();">
     ${collectionThumb(name) || '<span class="thumb" aria-hidden="true"></span>'}
     <span class="label"><span class="name">${collLabel(name)}</span><span class="n">${nPaintings(count)}</span></span>
   </a></li>`;
@@ -3957,7 +3985,7 @@ function renderCollectionRail(activeName) {
   const tab = name => collectionTabHTML(name, activeName);
   return `
     <div class="coll-rail" role="navigation" aria-label="${t('Collections')}">
-      <a class="coll-all${activeName ? '' : ' active'}" href="${hashForPage('collections')}"${activeName ? '' : ' aria-current="page"'} onclick="event.preventDefault(); showPage('collections');">${t('All collections')}</a>
+      <a class="coll-all${activeName ? '' : ' active'}" href="/${hashForPage('collections')}"${activeName ? '' : ' aria-current="page"'} onclick="event.preventDefault(); showPage('collections');">${t('All collections')}</a>
       <ul class="coll-tabs">${names.map(tab).join('')}</ul>
     </div>`;
 }
@@ -3966,7 +3994,7 @@ function renderCollections() {
   const names = getAllCollections();
   return `
     <div class="collection-header">
-      <a href="#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('Collections')}</h1>
       <p>${t('Paintings grouped by mood, light, and atmosphere.')}</p>
     </div>
@@ -4011,7 +4039,7 @@ function renderCollectionDetail(name) {
           ${items.length ? items.map(cardHTML).join('') : `
             <div style="text-align:center;padding:2.5rem 1rem;grid-column:1/-1;">
               <p style="color:var(--text-muted);font-family:var(--font-body);margin-bottom:1rem;">${t('No paintings in this collection yet.')}</p>
-              <a href="#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('See all paintings &rarr;')}</a>
+              <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('See all paintings &rarr;')}</a>
             </div>`}
         </div>
       </div>
@@ -4026,7 +4054,7 @@ function renderAbout() {
 
   return `
     <div class="collection-header">
-      <a href="#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('About')}</h1>
     </div>
     <section style="padding-top: 0;">
@@ -4044,7 +4072,7 @@ function renderFAQ() {
   // Questions and answers: texts/faq.txt
   return `
     <div class="collection-header">
-      <a href="#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('FAQ &amp; shipping')}</h1>
       <p>${t('Everything about ordering, shipping, returns, and care.')}</p>
     </div>
@@ -4077,7 +4105,7 @@ function renderPastWork() {
   });
   return `
     <div class="collection-header">
-      <a href="#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('Past work')}</h1>
       <p>${t('Paintings that have found homes. Browse for atmosphere &mdash; or write to commission something in a similar mood.')}</p>
     </div>
@@ -4238,18 +4266,18 @@ function renderFooter() {
         <div class="footer-col">
           <h4>${t('Browse')}</h4>
           <ul>
-            <li><a href="#recent" onclick="event.preventDefault(); showPage('recent');">${t('Recent')}</a></li>
-            <li><a href="#collections" onclick="event.preventDefault(); showPage('collections');">${t('Collections')}</a></li>
-            <li><a href="#paintings" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a></li>
-            <li><a href="#cards" onclick="event.preventDefault(); showPage('cards');">${t('Greeting cards')}</a></li>
-            <li><a href="#past" onclick="event.preventDefault(); showPage('past');">${t('Past Work')}</a></li>
+            <li><a href="/#recent" onclick="event.preventDefault(); showPage('recent');">${t('Recent')}</a></li>
+            <li><a href="/#collections" onclick="event.preventDefault(); showPage('collections');">${t('Collections')}</a></li>
+            <li><a href="/#paintings" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a></li>
+            <li><a href="/#cards" onclick="event.preventDefault(); showPage('cards');">${t('Greeting cards')}</a></li>
+            <li><a href="/#past" onclick="event.preventDefault(); showPage('past');">${t('Past Work')}</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>${t('Studio')}</h4>
           <ul>
-            <li><a href="#about" onclick="event.preventDefault(); showPage('about');">${t('About')}</a></li>
-            <li><a href="#faq" onclick="event.preventDefault(); showPage('faq');">${t('FAQ &amp; Shipping')}</a></li>
+            <li><a href="/#about" onclick="event.preventDefault(); showPage('about');">${t('About')}</a></li>
+            <li><a href="/#faq" onclick="event.preventDefault(); showPage('faq');">${t('FAQ &amp; Shipping')}</a></li>
             <li><a href="#contact" onclick="return openContact(event)">${t('Contact')}</a></li>
             ${instagramLink}
           </ul>

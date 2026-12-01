@@ -1196,7 +1196,7 @@ function watchLive(title, fileId){
         if (normalizeTitle(rows[i][ti] || '') === normalizeTitle(title) && String(rows[i][ii] || '').includes(fileId)){
           const el = $('liveStatus');
           const slug = si >= 0 ? String(rows[i][si] || '').trim() : '';
-          const link = `${SITE_URL}#painting/${slug || slugify(rows[i][ti])}`;
+          const link = `${SITE_URL.replace(/\/$/, '')}/paintings/${slug || slugify(rows[i][ti])}`;
           el.className = 'status ok';
           el.innerHTML = `Live on the site: <a href="${link}" target="_blank" rel="noopener">${link}</a>`;
           state.livePoll = null;

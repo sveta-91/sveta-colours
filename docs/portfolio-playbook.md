@@ -348,7 +348,20 @@ and the painting modal; boot reads the hash before the first `render()`.
 | `collections` | `#collections` |
 | `collection:<Name>` | `#collections/<slug>` (`Big City` → `big-city`) |
 | `about`, `faq`, `postcards`, `past` | `#<page>` |
-| painting modal | `#painting/<slug>` — layered on top of whatever page is showing. Numeric `#painting/N` links are not supported (none were shared) |
+| painting modal | `/paintings/<slug>` (since 2026-11-30, #4) — layered on top of whatever page is showing; `?lang=` kept. Old `#painting/<slug>` links still open it and the address is upgraded to the path. Numeric `#painting/N` links are not supported (none were shared) |
+
+Painting paths need the page to work below the root:
+
+- **GitHub Pages** (sveta-colours.com) has no file at `/paintings/<slug>`, so it
+  serves `404.html` (status 404), which redirects to `/#painting/<slug>`; the app
+  opens the painting and puts the path back with `replaceState`. Crawlers still
+  see a 404 there until the Worker (#7) answers that path.
+- **Cloudflare Pages** (olgazai.com) serves `index.html` itself, because `dist/`
+  has no `404.html` (Pages' single-page-app mode). Don't add one to the olga build.
+- So everything the page loads must be root-absolute: `/texts/`, `/data/…`,
+  `rootURL()` for `site.json` image paths, and page links are `/#about` etc.
+  A relative `texts/` resolves to `/paintings/texts/` and fails silently.
+- `pageURL()` always builds from `/`, never from `location.pathname`.
 
 Traps, each one hit while building it:
 
