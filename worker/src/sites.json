@@ -1,0 +1,38 @@
+{
+  "olga": {
+    "origin": "https://olgazai.com",
+    "hosts": [
+      "olgazai.com",
+      "www.olgazai.com"
+    ],
+    "csvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vST91lSDceFHo4AvdhWiwZu71y-QdoTVehBg2r8WB0h_4C7oYD2yXtQd82iUjzmh6i4ptcWGMVo0xnZ/pub?gid=1229238070&single=true&output=csv",
+    "siteName": "Olga Zai",
+    "artist": "Olga Zai",
+    "currency": "$",
+    "currencyCode": "CAD",
+    "languages": [
+      "en",
+      "ru"
+    ],
+    "fallbackImage": "",
+    "description": "Original watercolors and acrylics by Olga Zai. One-of-a-kind works on paper and canvas, shipped from Thornhill, Ontario."
+  },
+  "sveta": {
+    "origin": "https://www.sveta-colours.com",
+    "hosts": [
+      "www.sveta-colours.com",
+      "sveta-colours.com"
+    ],
+    "csvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQrJdmLlZeUwFysVsa6rmHiEnby2moRMSYcBEixMNb3AoLxdpnvrSaWlxC23TF68VMTV3UDuQbuWOXV/pub?output=csv",
+    "siteName": "Sveta Colours",
+    "artist": "Sveta",
+    "currency": "$",
+    "currencyCode": "CAD",
+    "languages": [
+      "en",
+      "ru"
+    ],
+    "fallbackImage": "https://www.sveta-colours.com/images/og-image.jpg",
+    "description": "Original acrylic paintings by Sveta — landscapes, light, quiet places. One-of-a-kind works on canvas, shipped worldwide."
+  }
+}

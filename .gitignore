@@ -25,3 +25,8 @@ dist/
 # Olga Zai: original photos (paintings, portrait). Not published from git.
 /olga/
 /sveta/
+
+# Cloudflare Worker (#7): npm packages and wrangler state
+worker/node_modules/
+worker/**/.wrangler/
+worker/.dev.vars

@@ -83,6 +83,11 @@ Each step can be shipped alone. Steps 1–4 are local only; step 5 changes the l
 
 ### 1. `worker/`: the Worker
 
+**Done 2026-11-30 (#7), local only.** Finding: olgazai.com is a Pages project in Olga's
+Cloudflare account, so it can't share the Worker; it gets the same code as a Pages
+Function (`worker/pages-function/`). See `worker/README.md`.
+
+
 - `worker/src/index.js`, `worker/wrangler.toml`, `worker/README.md`.
 - `/paintings/<slug>`:
   - Find the row by `slug`, case-insensitive. Use the same `slugify(title)`

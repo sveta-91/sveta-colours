@@ -1,0 +1,18 @@
+# Cloudflare Worker for www.sveta-colours.com (#7). Not deployed until #8.
+name = "sveta-colours-pages"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Added in #8, after Sveta says yes (www proxied, SSL "Full"):
+# routes = [
+#   { pattern = "www.sveta-colours.com/paintings/*", zone_name = "sveta-colours.com" },
+#   { pattern = "www.sveta-colours.com/sitemap.xml", zone_name = "sveta-colours.com" },
+# ]
+# and in the dashboard: route failure mode "fail open".
+
+[dev]
+port = 8796   # 8787 and 8765 are taken by other local projects
+
+[vars]
+# wrangler dev only: which site to serve on localhost (production picks by host)
+SITE = "sveta"

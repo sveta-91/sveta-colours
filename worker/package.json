@@ -1,0 +1,14 @@
+{
+  "name": "sveta-colours-pages",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker: per-painting <head>, JSON-LD and sitemap for /paintings/<slug> (#7)",
+  "scripts": {
+    "sites": "node gen-sites.mjs",
+    "dev": "node gen-sites.mjs && wrangler dev",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}
