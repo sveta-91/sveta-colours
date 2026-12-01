@@ -22,6 +22,8 @@ for (const name of readdirSync(root)) {
     languages: cfg.site.languages || ['en'],
     fallbackImage: cfg.head.ogImage || '',
     description: cfg.head.description || '',
+    shipping: cfg.site.shipping || null,
+    returns: cfg.site.returns || null,
   };
 }
 writeFileSync(new URL('./src/sites.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');

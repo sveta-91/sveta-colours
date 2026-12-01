@@ -15,7 +15,11 @@
       "ru"
     ],
     "fallbackImage": "",
-    "description": "Original watercolors and acrylics by Olga Zai. One-of-a-kind works on paper and canvas, shipped from Thornhill, Ontario."
+    "description": "Original watercolors and acrylics by Olga Zai. One-of-a-kind works on paper and canvas, shipped from Thornhill, Ontario.",
+    "shipping": {
+      "fromCountry": "Canada"
+    },
+    "returns": null
   },
   "sveta": {
     "origin": "https://www.sveta-colours.com",
@@ -33,6 +37,32 @@
       "ru"
     ],
     "fallbackImage": "https://www.sveta-colours.com/images/og-image.jpg",
-    "description": "Original acrylic paintings by Sveta — landscapes, light, quiet places. One-of-a-kind works on canvas, shipped worldwide."
+    "description": "Original acrylic paintings by Sveta — landscapes, light, quiet places. One-of-a-kind works on canvas, shipped worldwide.",
+    "shipping": {
+      "fromCountry": "Canada",
+      "rates": {
+        "CA": 40,
+        "US": 60,
+        "other": 90
+      },
+      "handlingDays": [
+        0,
+        5
+      ],
+      "transitDays": {
+        "CA": [
+          7,
+          14
+        ],
+        "US": [
+          7,
+          14
+        ]
+      }
+    },
+    "returns": {
+      "days": 14,
+      "returnShippingPaidBy": "buyer"
+    }
   }
 }

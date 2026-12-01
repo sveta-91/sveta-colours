@@ -128,7 +128,30 @@ const SITE = {
     "serviceUrl": null
   },
   "shipping": {
-    "fromCountry": "Canada"
+    "fromCountry": "Canada",
+    "rates": {
+      "CA": 40,
+      "US": 60,
+      "other": 90
+    },
+    "handlingDays": [
+      0,
+      5
+    ],
+    "transitDays": {
+      "CA": [
+        7,
+        14
+      ],
+      "US": [
+        7,
+        14
+      ]
+    }
+  },
+  "returns": {
+    "days": 14,
+    "returnShippingPaidBy": "buyer"
   },
   "currency": "$",
   "currencyCode": "CAD",
@@ -159,7 +182,7 @@ const SITE = {
   "strings": {
     "logoLabel": "Sveta Colours — home",
     "navNote": "Original paintings<br>Thornhill, Ontario",
-    "shippingNote": "Shipping quoted to your address. Insured, from Canada.",
+    "shippingNote": "Shipping: $40 in Canada, $60 to the USA, $90 elsewhere. Insured, from Canada.",
     "replyNote": "Replies within a day or two.",
     "replyWhen": "within a day or two",
     "contactLede": "A question, a commission, a studio visit. I usually answer within a day or two.",
@@ -180,7 +203,7 @@ const SITE = {
   "stringsRu": {
     "logoLabel": "Sveta Colours — на главную",
     "navNote": "Живопись Светы<br>Торнхилл, Онтарио",
-    "shippingNote": "Отправляю из Канады со страховкой. Стоимость доставки рассчитаю по вашему адресу.",
+    "shippingNote": "Доставка: по Канаде $40, в США $60, в другие страны $90. Отправляю из Канады со страховкой.",
     "replyNote": "Обычно отвечаю за день-два.",
     "replyWhen": "в течение дня-двух",
     "contactLede": "Хотите спросить о картине, обсудить заказ или заглянуть в мастерскую? Напишите мне. Обычно отвечаю за день-два.",

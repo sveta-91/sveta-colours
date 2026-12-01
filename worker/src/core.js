@@ -76,6 +76,38 @@ function dims(p) {
   return land ? { w: Math.max(a, b), h: Math.min(a, b) } : { w: Math.min(a, b), h: Math.max(a, b) };
 }
 
+// Shipping prices and the return policy from site.json, as schema.org wants them
+// on an Offer. Only countries with their own rate are listed ("other" has no
+// single country to name); nothing when the site has no rates.
+export function offerTerms(site) {
+  const out = {};
+  const sh = site.shipping, rates = sh && sh.rates;
+  if (rates) {
+    const range = (a) => a && { '@type': 'QuantitativeValue', minValue: a[0], maxValue: a[1], unitCode: 'DAY' };
+    out.shippingDetails = Object.keys(rates).filter(c => /^[A-Z]{2}$/.test(c)).map(c => ({
+      '@type': 'OfferShippingDetails',
+      shippingRate: { '@type': 'MonetaryAmount', value: rates[c], currency: site.currencyCode },
+      shippingDestination: { '@type': 'DefinedRegion', addressCountry: c },
+      ...(sh.handlingDays || (sh.transitDays || {})[c] ? { deliveryTime: { '@type': 'ShippingDeliveryTime',
+        ...(sh.handlingDays ? { handlingTime: range(sh.handlingDays) } : {}),
+        ...((sh.transitDays || {})[c] ? { transitTime: range(sh.transitDays[c]) } : {}) } } : {}),
+    }));
+  }
+  const r = site.returns;
+  if (r && r.days) {
+    const countries = rates ? Object.keys(rates).filter(c => /^[A-Z]{2}$/.test(c)) : [];
+    out.hasMerchantReturnPolicy = {
+      '@type': 'MerchantReturnPolicy',
+      ...(countries.length ? { applicableCountry: countries } : {}),
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: r.days,
+      returnMethod: 'https://schema.org/ReturnByMail',
+      returnFees: r.returnShippingPaidBy === 'buyer' ? 'https://schema.org/ReturnFeesCustomerResponsibility' : 'https://schema.org/FreeReturn',
+    };
+  }
+  return out;
+}
+
 // Everything the <head> needs for one painting, in one language.
 export function headFor(p, site, url, lang) {
   const ru = lang === 'ru';
@@ -107,6 +139,7 @@ export function headFor(p, site, url, lang) {
       ...(p.price ? { price: p.price } : {}),
       availability: p.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
+      ...(!p.sold ? offerTerms(site) : {}),
     } } : {}),
   };
   const crumbs = {

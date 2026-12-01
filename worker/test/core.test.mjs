@@ -45,3 +45,18 @@ test('escaping helpers', () => {
   const h = headFor(p, site, null, 'en');
   assert.ok(!h.noscript.includes('<b>'));
 });
+
+test('offer terms: shipping per country, return policy; none without rates; none when sold', () => {
+  const s2 = { ...site, shipping: { rates: { CA: 40, US: 60, other: 90 }, handlingDays: [0, 5], transitDays: { CA: [7, 14] } },
+               returns: { days: 14, returnShippingPaidBy: 'buyer' } };
+  const [p, sold] = paintingsFromCSV('title,price,sold\nA,400,no\nB,300,yes\n');
+  const o = headFor(p, s2, null, 'en').ld[0].offers;
+  assert.deepEqual(o.shippingDetails.map(d => [d.shippingDestination.addressCountry, d.shippingRate.value]), [['CA', 40], ['US', 60]]);
+  assert.equal(o.shippingDetails[0].deliveryTime.transitTime.maxValue, 14);
+  assert.equal(o.shippingDetails[1].deliveryTime.transitTime, undefined);
+  assert.equal(o.hasMerchantReturnPolicy.merchantReturnDays, 14);
+  assert.deepEqual(o.hasMerchantReturnPolicy.applicableCountry, ['CA', 'US']);
+  assert.equal(o.hasMerchantReturnPolicy.returnFees, 'https://schema.org/ReturnFeesCustomerResponsibility');
+  assert.equal(headFor(sold, s2, null, 'en').ld[0].offers.shippingDetails, undefined);
+  assert.equal(headFor(p, site, null, 'en').ld[0].offers.shippingDetails, undefined);
+});
