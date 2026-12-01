@@ -156,6 +156,10 @@ const SITE = {
     "logoLabel": "Sveta Colours — home",
     "navNote": "Original paintings<br>Thornhill, Ontario",
     "shippingNote": "Shipping quoted to your address. Insured, from Canada.",
+    "paintingNotes": [
+      "One painting, not a print",
+      "Painted in Thornhill, Ontario"
+    ],
     "replyNote": "Replies within a day or two.",
     "replyWhen": "within a day or two",
     "contactLede": "A question, a commission, a studio visit. I usually answer within a day or two.",
@@ -177,6 +181,10 @@ const SITE = {
     "logoLabel": "Sveta Colours — на главную",
     "navNote": "Живопись Светы<br>Торнхилл, Онтарио",
     "shippingNote": "Отправляю из Канады со страховкой. Стоимость доставки рассчитаю по вашему адресу.",
+    "paintingNotes": [
+      "Одна картина, не репродукция",
+      "Написана в Торнхилле, Онтарио"
+    ],
     "replyNote": "Обычно отвечаю за день-два.",
     "replyWhen": "в течение дня-двух",
     "contactLede": "Хотите спросить о картине, обсудить заказ или заглянуть в мастерскую? Напишите мне. Обычно отвечаю за день-два.",
@@ -2133,6 +2141,61 @@ body.cursor-hide * { cursor: none !important; }
   font-size: 0.85rem;
 }
 .skip-link:focus { top: 0; }
+
+/* ---- Full painting page (#6, option A) ---- */
+.pp { padding: 2rem clamp(1rem, 4vw, 3.5rem) 4rem; max-width: 1400px; margin: 0 auto; color: var(--text); font-family: var(--font-body); }
+.pp h1 { font-family: var(--font-brand); font-weight: 400; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.15; margin: 0 0 .4rem; }
+.pp h2 { font-family: var(--font-brand); font-weight: 400; font-size: 1.5rem; margin: 0 0 1rem; }
+.pp-crumbs { font-size: .82rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+.pp-crumbs a { color: var(--text-secondary); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+.pp-top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.pp-image { background: var(--surface-alt); padding: clamp(1rem, 3vw, 3rem); display: flex; justify-content: center; }
+.pp-image-frame { aspect-ratio: var(--ratio); max-width: 100%; height: min(78vh, calc((100vw - var(--rail-w, 0px)) * .5 / (var(--ratio)))); }
+.pp-image-frame img { width: 100%; height: 100%; object-fit: contain; display: block; box-shadow: 0 10px 30px rgba(20,19,15,.18); }
+.pp-panel { position: sticky; top: 2rem; }
+.pp-sub { font-size: .95rem; color: var(--text-secondary); margin-bottom: 1.2rem; }
+.pp-price { font-size: 1.6rem; margin: .6rem 0 1rem; }
+.pp-price .price-code { font-size: .8rem; letter-spacing: .08em; color: var(--text-muted); margin-left: .4rem; }
+.pp-price.sold { font-family: var(--font-brand); }
+.pp-btn { display: block; width: 100%; padding: .95rem 1.2rem; background: var(--accent); color: var(--paper); border: 0; font: 500 .95rem/1 var(--font-body); letter-spacing: .02em; cursor: pointer; }
+.pp-btn:hover { background: var(--accent-hover); }
+.pp-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; transition: none; }
+.pp-inquiry .inquiry-toggle { display: none; }
+.pp-inquiry:not(.open) .inquiry-alt, .pp-inquiry:not(.open) .inquiry-email { display: none; }  /* as in the prototype: one button until it's pressed */
+.pp-inquiry .inquiry-form:not([hidden]) { margin-top: .4rem; }
+.pp-notes { list-style: none; padding: 0; margin: 1.2rem 0 0; font-size: .88rem; color: var(--text-secondary); }
+.pp-notes li { padding: .45rem 0; border-top: 1px solid var(--hairline); }
+.pp-notes li::before { content: "\2192\00a0"; color: var(--text-muted); }
+.pp-tabs { display: flex; gap: 2rem; margin-top: 3rem; border-bottom: 1px solid var(--hairline); overflow-x: auto; }
+.pp-tabs button { background: none; border: 0; padding: .8rem 0; font: .92rem var(--font-body); color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+.pp-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+.pp-tabpanel { padding: 1.5rem 0; }
+.pp-desc { font-size: 1.02rem; line-height: 1.75; color: var(--text); max-width: 62ch; margin: 0 0 1rem; }
+.pp-desc a, .pp-facts a { color: var(--text); }
+.pp-facts { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.4rem; margin: 0; font-size: .92rem; }
+.pp-facts dt { color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; padding-top: .2rem; }
+.pp-facts dd { margin: 0; color: var(--text); }
+.pp-prevnext { display: flex; justify-content: space-between; gap: 1rem; margin: 2.5rem 0; font-size: .9rem; }
+.pp-prevnext a { color: var(--text-secondary); text-decoration: none; }
+.pp-prevnext a:hover { color: var(--text); }
+.pp .pp-more { margin-top: 3rem; border-top: 1px solid var(--hairline); padding: 2rem 0 0; }
+.pp-more-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; align-items: end; }
+.pp-more-card { text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: .3rem; }
+.pp-more-img { display: block; width: 100%; background: var(--surface-alt); overflow: hidden; }
+.pp-more-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-more-card .t { font-family: var(--font-brand); font-size: 1.02rem; }
+.pp-more-card .m { font-size: .82rem; color: var(--text-muted); }
+.modal-fullpage { display: inline-block; margin-top: 1.4rem; font-size: .88rem; color: var(--text); }
+@media (max-width: 768px) {
+  .pp { padding-top: 1rem; }
+  .pp-top { grid-template-columns: 1fr; }
+  .pp-panel { position: static; }
+  .pp-image { padding: 1rem; }
+  .pp-image-frame { height: auto; width: 100%; }
+  .pp-more-row { grid-template-columns: repeat(2, 1fr); }
+  .pp-tabs { gap: 1.1rem; }
+  .pp-prevnext { flex-direction: column; }
+}
 </style>
 <!-- SITE:CSS:BEGIN — sites/<site>/site.css: rules that override the shared styles -->
 <!-- SITE:CSS:END -->
@@ -2226,6 +2289,12 @@ const I18N_RU = {
   'Language': 'Язык', 'Home': 'Главная', 'Recent': 'Новые', 'Collections': 'Коллекции',
   'All Paintings': 'Все картины', 'All paintings': 'Все картины', 'About': 'Об авторе', 'FAQ': 'Вопросы',
   '&larr; Back': '&larr; Назад', 'Close': 'Закрыть', 'View →': 'Смотреть →',
+  // full painting page (#6)
+  'About this painting': 'О картине', 'Painting details': 'Подробности', 'Shipping & delivery': 'Доставка',
+  'More from {0}': 'Ещё из коллекции {0}', 'More paintings': 'Ещё картины', 'Previous': 'Предыдущая', 'Next': 'Следующая',
+  'Ask about this painting': 'Спросить о картине', 'Commission similar': 'Заказать похожую',
+  'Original painting': 'Оригинальная картина', 'Collection': 'Коллекция', 'Open full page': 'Открыть страницу картины',
+  'Painting tabs': 'Разделы о картине', 'Breadcrumb': 'Навигация', 'Shipping questions: see FAQ': 'Вопросы о доставке — в разделе «Вопросы»',
   // cards and the painting window
   'Sold': 'Продана', 'Sold.': 'Продана.', 'Commission similar &rarr;': 'Заказать похожую &rarr;',
   "Write if you'd like a similar commission.": 'Напишите, если хотите заказать похожую.',
@@ -2642,7 +2711,7 @@ async function loadFromSheet() {
   assignCatalogNumbers();
   injectPaintingsLD();
   await textsReady;
-  currentPage = pageFromHash(window.location.hash) || 'home';
+  currentPage = pageFromLocation() || 'home';
   render();
   hydrateFromHash();
 }
@@ -2735,9 +2804,23 @@ function pageFromHash(hash) {
   return null;
 }
 
-// Pages live at the site root; a painting path (/paintings/<slug>) is never a page.
+// Pages live at the site root. A painting's full page is 'painting:<slug>' at
+// /paintings/<slug>; the quick-view modal uses the same address (see openModal).
 function pageURL(page) {
+  if (page.startsWith('painting:')) return '/paintings/' + page.slice(9) + window.location.search;
   return '/' + window.location.search + hashForPage(page);
+}
+
+// The page the address points at: a painting path or an old #painting/<slug>
+// link → that painting's full page; otherwise the hash route (or null).
+function pageFromLocation() {
+  const p = paintingFromLocation();
+  if (p) return 'painting:' + encodeURIComponent(paintingSlug(p));
+  return pageFromHash(window.location.hash);
+}
+
+function paintingOfPage(page) {
+  return page && page.startsWith('painting:') ? paintingBySlug(page.slice(9)) : null;
 }
 
 function showPage(page, opts) {
@@ -3007,7 +3090,7 @@ let lastFocusedElement = null;
 function cardClick(e, id) {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return true;
   e.preventDefault();
-  openModal(id, { pushHistory: true });
+  openModal(id, { pushHistory: true, keyboard: e.detail === 0 });
   return false;
 }
 
@@ -3105,6 +3188,7 @@ function openModal(id, opts) {
       ${extraHTML}
       ${ctaHTML}
       ${collectionsHTML}
+      <a class="modal-fullpage" href="${paintingPath(p)}" onclick="return openPaintingPage(event, ${p.id})">${t('Open full page')} &rarr;</a>
     </div>`;
 
   // Make page behind modal inert for assistive tech + keyboard
@@ -3127,7 +3211,10 @@ function openModal(id, opts) {
   setTimeout(() => {
     if (opts.focusInquiry && FORM_ENDPOINT) { openInquiry(); return; }
     const closeBtn = document.querySelector('.modal-close');
-    if (closeBtn) closeBtn.focus();
+    // Show the focus ring only when the visitor came by keyboard. Opened by a
+    // click, by Back/Forward or on page load, Chrome would otherwise draw the
+    // ring (no pointer event preceded the focus) and the X looks different.
+    if (closeBtn) closeBtn.focus({ focusVisible: !!opts.keyboard });
   }, 50);
 }
 
@@ -3348,29 +3435,28 @@ function closeModal(fromPopstate) {
 // popstate: drive the modal from the URL. If the hash resolves to a painting,
 // open it (without re-pushing); else close any open modal.
 window.addEventListener('popstate', () => {
-  const p = paintingFromLocation();
-  if (p) {
-    openModal(p.id, { pushHistory: false });
-    upgradePaintingAddress(p);
+  const st = history.state;
+  if (st && st.paintingId) {            // an entry the quick view pushed
+    openModal(st.paintingId, { pushHistory: false });
     return;
   }
   closeModal(true);
-  const page = pageFromHash(window.location.hash);
+  const page = pageFromLocation();
   if (page && page !== currentPage) showPage(page, { fromHistory: true });
+  if (page && page.startsWith('painting:')) upgradePaintingAddress(paintingOfPage(page));
 });
 
 // Direct-link arrival: if the page loads with #painting/<slug>, open that modal
 // once paintings are available. Called from loadFromSheet / the no-Sheet boot.
 function hydrateFromHash() {
-  const p = paintingFromLocation();
+  const p = paintingOfPage(currentPage);
   if (!p) return;
-  openModal(p.id, { pushHistory: false });
-  upgradePaintingAddress(p);
+  try { history.replaceState({ page: currentPage }, '', pageURL(currentPage)); } catch (e) { /* non-fatal */ }
 }
 
 // Old #painting/<slug> link (or the 404.html hop): show the painting's own path.
 function upgradePaintingAddress(p) {
-  if (isPaintingPath()) return;
+  if (!p || isPaintingPath()) return;
   try { history.replaceState(null, '', paintingPath(p)); } catch (e) { /* non-fatal */ }
 }
 
@@ -3590,7 +3676,7 @@ function renderHero() {
 
   const heroBox = heroPiece
     ? `<button type="button" class="hero-image-wrap" data-medium="${mediumKind(heroPiece)}" style="--hero-ratio: ${heroRatio};"
-         onclick="openModal(${heroPiece.id})"
+         onclick="openModal(${heroPiece.id}, { pushHistory: true, keyboard: event.detail === 0 })"
          aria-label="${t('Open details for {0}', heroPiece.title)}">${heroImageHTML}</button>`
     : `<div class="hero-image-wrap" data-medium="${mediumKind(heroPiece)}" style="--hero-ratio: ${heroRatio};">${heroImageHTML}</div>`;
 
@@ -4130,6 +4216,10 @@ function pageTitleFor(page) {
   if (page === 'about')       return `${t('About')} · ${SUFFIX}`;
   if (page === 'faq')         return `${t('FAQ')} · ${SUFFIX}`;
   if (page === 'past')        return `${t('Past Work')} · ${SUFFIX}`;
+  if (page.startsWith('painting:')) {
+    const p = paintingOfPage(page);
+    if (p) return `${p.title} · ${SUFFIX}`;
+  }
   if (page.startsWith('collection:')) {
     let name = page.split(':').slice(1).join(':');
     try { name = decodeURIComponent(name); } catch (e) { /* ignore */ }
@@ -4138,10 +4228,144 @@ function pageTitleFor(page) {
   return SUFFIX;
 }
 
+/* FULL PAINTING PAGE (#6) — option A of docs/prototypes/painting-page/ (Sveta's pick,
+   2026-11-30): breadcrumb; the painting on a mat, left; a sticky panel right with
+   title, price or Sold, one button, short notes; tabs; previous/next inside the
+   collection; "More from <collection>". Address: /paintings/<slug>. A click in a
+   grid still opens the quick view, which links here. */
+function paintingFirstCollection(p) {
+  return (p.collections || []).find(c => !CARD_TAGS.includes(c.toLowerCase())) || null;
+}
+
+function paintingNeighbours(p) {
+  const c = paintingFirstCollection(p);
+  const list = c ? collectionItems(c) : PAINTINGS;
+  const i = list.indexOf(p);
+  if (i < 0 || list.length < 2) return { c, list, prev: null, next: null };
+  return { c, list, prev: list[(i - 1 + list.length) % list.length], next: list[(i + 1) % list.length] };
+}
+
+function paintingPageLink(x, inner, cls) {
+  return `<a class="${cls || ''}" href="${paintingPath(x)}" onclick="return goPaintingPage(event, '${paintingSlug(x)}')">${inner}</a>`;
+}
+
+function goPaintingPage(e, slug) {
+  if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return true;
+  if (e) e.preventDefault();
+  showPage('painting:' + encodeURIComponent(slug));
+  return false;
+}
+
+// From the quick view: swap the modal's history entry for the full page.
+function openPaintingPage(e, id) {
+  if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return true;
+  if (e) e.preventDefault();
+  const p = PAINTINGS.concat(CARDS).find(x => x.id === id);
+  if (!p) return false;
+  const page = 'painting:' + encodeURIComponent(paintingSlug(p));
+  closeModal(true);
+  try { history.replaceState({ page }, '', pageURL(page)); } catch (err) { /* non-fatal */ }
+  showPage(page, { fromHistory: true });
+  return false;
+}
+
+function switchPaintingTab(btn) {
+  const tabs = btn.closest('.pp-tabs');
+  tabs.querySelectorAll('[role="tab"]').forEach(b => {
+    const on = b === btn;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+    const panel = document.getElementById(b.getAttribute('aria-controls'));
+    if (panel) panel.hidden = !on;
+  });
+}
+
+function paintingTabKey(e) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]'));
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  next.focus(); switchPaintingTab(next);
+}
+
+function renderPaintingPage(p) {
+  if (!p) return renderPaintings();
+  const n = paintingNeighbours(p);
+  const subjectText = p.sold ? `Commission like "${p.titleEn || p.title}"` : `Inquiry about "${p.titleEn || p.title}"`;
+  const safeSubject = subjectText.replace(/"/g, '&quot;');
+  const btnText = p.sold ? t('Commission similar') : t('Ask about this painting');
+  const button = FORM_ENDPOINT
+    ? `<button type="button" class="pp-btn" onclick="this.hidden = true; this.parentNode.querySelector('.pp-inquiry').classList.add('open'); openInquiry()">${btnText} &rarr;</button>`
+    : `<button type="button" class="pp-btn" data-subject="${safeSubject}" onclick="return mailTo(event, this.dataset.subject)">${btnText} &rarr;</button>`;
+  const price = p.sold
+    ? `<div class="pp-price sold">${t('Sold')}</div>`
+    : (p.price ? `<div class="pp-price">${CURRENCY}${p.price.toLocaleString()}<span class="price-code">${CURRENCY_CODE}</span></div>` : '');
+  const notes = (SITE.strings.paintingNotes || []).concat(p.sold ? [] : [SHIPPING_NOTE]).filter(Boolean);
+
+  const rows = [];
+  const dims = formatDimensions(p); if (dims) rows.push(['Size', dims]);
+  if (p.medium) rows.push(['Medium', mediumLabel(p) + (p.surface ? (RU ? ', ' : ' on ') + p.surface.toLowerCase() : '')]);
+  if (p.year) rows.push(['Year', p.year]);
+  if (p.signed) rows.push(['Signed', p.signed]);
+  if (p.framed) rows.push(['Framing', p.framed]);
+  const colls = (p.collections || []).filter(c => !CARD_TAGS.includes(c.toLowerCase()));
+  if (colls.length) rows.push(['Collection', colls.map(c =>
+    `<a href="/${hashForPage('collection:' + encodeURIComponent(c))}" onclick="event.preventDefault(); showPage('collection:${encodeURIComponent(c)}')">${collLabel(c)}</a>`).join(', ')]);
+  const facts = `<dl class="pp-facts">${rows.map(([k, v]) => `<dt>${t(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
+
+  const tabs = [];
+  if (p.description) tabs.push(['about', t('About this painting'), `<p class="pp-desc">${truncateDescription(p.description)}</p>`]);
+  tabs.push(['details', t('Painting details'), facts]);
+  tabs.push(['shipping', t('Shipping & delivery'), `<p class="pp-desc">${SHIPPING_NOTE}</p>
+    <p class="pp-desc"><a href="/#faq" onclick="event.preventDefault(); showPage('faq')">${t('Shipping questions: see FAQ')} &rarr;</a></p>`]);
+  const tabsHTML = `<div class="pp-tabs" role="tablist" aria-label="${t('Painting tabs')}" onkeydown="paintingTabKey(event)">${tabs.map(([k, label], i) =>
+      `<button type="button" role="tab" id="pp-tab-${k}" aria-controls="pp-panel-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" onclick="switchPaintingTab(this)">${label}</button>`).join('')}</div>
+    ${tabs.map(([k, , body], i) => `<div class="pp-tabpanel" role="tabpanel" id="pp-panel-${k}" aria-labelledby="pp-tab-${k}"${i === 0 ? '' : ' hidden'}>${body}</div>`).join('')}`;
+
+  const crumbColl = n.c ? ` <span aria-hidden="true">/</span> <a href="/${hashForPage('collection:' + encodeURIComponent(n.c))}" onclick="event.preventDefault(); showPage('collection:${encodeURIComponent(n.c)}')">${collLabel(n.c)}</a>` : '';
+  const crumbs = `<div class="pp-crumbs" role="navigation" aria-label="${t('Breadcrumb')}">
+      <a href="/#paintings" onclick="event.preventDefault(); showPage('paintings')">${t('All paintings')}</a>${crumbColl}
+      <span aria-hidden="true">/</span> <span aria-current="page">${p.title}</span></div>`;
+
+  const prevNext = (n.prev && n.next) ? `<div class="pp-prevnext">
+      ${paintingPageLink(n.prev, `&larr; ${t('Previous')}: ${n.prev.title}`)}
+      ${paintingPageLink(n.next, `${t('Next')}: ${n.next.title} &rarr;`)}</div>` : '';
+
+  const others = n.list.filter(x => x !== p).slice(0, 4);
+  const more = others.length ? `<section class="pp-more">
+      <h2>${n.c ? t('More from {0}', collLabel(n.c)) : t('More paintings')}</h2>
+      <div class="pp-more-row">${others.map(x => paintingPageLink(x, `
+        <span class="pp-more-img" style="aspect-ratio:${aspectRatioFor(x)}">${paintingImage(x)}</span>
+        <span class="t">${x.title}</span>
+        <span class="m">${x.sold ? t('Sold') : (x.price ? CURRENCY + x.price.toLocaleString() : '')}</span>`, 'pp-more-card')).join('')}</div>
+    </section>` : '';
+
+  return `<article class="pp">
+    ${crumbs}
+    <div class="pp-top">
+      <div class="pp-image" data-medium="${mediumKind(p)}"><div class="pp-image-frame" style="--ratio:${aspectRatioFor(p)}">${paintingImage(p, { isModal: true })}</div></div>
+      <aside class="pp-panel">
+        <h1>${p.title}</h1>
+        <div class="pp-sub">${t('Original painting')}${paintingMeta(p) ? ' · ' + paintingMeta(p) : ''}</div>
+        ${price}
+        ${button}
+        <div class="pp-inquiry">${FORM_ENDPOINT ? inquiryHTML(p, subjectText) : ''}</div>
+        ${notes.length ? `<ul class="pp-notes">${notes.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+      </aside>
+    </div>
+    ${tabsHTML}
+    ${prevNext}
+    ${more}
+  </article>`;
+}
+
 function render() {
   const app = document.getElementById('app');
   let html;
-  if (currentPage.startsWith('collection:')) {
+  if (currentPage.startsWith('painting:')) {
+    html = renderPaintingPage(paintingOfPage(currentPage));
+  } else if (currentPage.startsWith('collection:')) {
     let raw = currentPage.split(':').slice(1).join(':');
     try { raw = decodeURIComponent(raw); } catch (e) { /* ignore */ }
     html = renderCollectionDetail(raw);
@@ -4178,7 +4402,7 @@ function render() {
   let navKey = '';
   if (currentPage === 'home') navKey = 'home';
   else if (currentPage === 'recent') navKey = 'recent';
-  else if (currentPage === 'paintings' || currentPage === 'past') navKey = 'paintings';
+  else if (currentPage === 'paintings' || currentPage === 'past' || currentPage.startsWith('painting:')) navKey = 'paintings';
   else if (currentPage === 'collections' || currentPage.startsWith('collection:')) navKey = 'collections';
   else if (currentPage === 'cards') navKey = 'cards';
   else if (currentPage === 'about') navKey = 'about';
@@ -4411,7 +4635,7 @@ function initMobileCTA() {
 initCustomCursor();
 initMobileCTA();
 if (SHEET_CSV_URL) loadFromSheet();
-else textsReady.then(() => { assignCatalogNumbers(); injectPaintingsLD(); currentPage = pageFromHash(window.location.hash) || 'home'; render(); hydrateFromHash(); });
+else textsReady.then(() => { assignCatalogNumbers(); injectPaintingsLD(); currentPage = pageFromLocation() || 'home'; render(); hydrateFromHash(); });
 </script>
 
 <!--

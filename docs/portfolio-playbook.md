@@ -348,7 +348,8 @@ and the painting modal; boot reads the hash before the first `render()`.
 | `collections` | `#collections` |
 | `collection:<Name>` | `#collections/<slug>` (`Big City` → `big-city`) |
 | `about`, `faq`, `postcards`, `past` | `#<page>` |
-| painting modal | `/paintings/<slug>` (since 2026-11-30, #4) — layered on top of whatever page is showing; `?lang=` kept. Old `#painting/<slug>` links still open it and the address is upgraded to the path. Numeric `#painting/N` links are not supported (none were shared) |
+| painting page | `/paintings/<slug>` = page key `painting:<slug>` (since 2026-11-30, #6): the full page (option A, `docs/prototypes/painting-page/`). Arriving at that address (link, reload, old `#painting/<slug>` link, 404.html hop) always shows the full page; `?lang=` kept |
+| painting quick view | the same `/paintings/<slug>` address, pushed with `{paintingId}` state by a grid card, the home hero or "Commission similar". popstate opens the modal only for entries with that state; everything else is a page. "Open full page" in the modal replaces that entry with `{page}` |
 
 Painting paths need the page to work below the root:
 
@@ -364,6 +365,16 @@ Painting paths need the page to work below the root:
 - `pageURL()` always builds from `/`, never from `location.pathname`.
 
 Traps, each one hit while building it:
+
+- **Every opener of the quick view must pass `pushHistory: true`.** The home
+  hero didn't, so the address stayed `/` (Sveta caught it, 2026-11-30).
+- **Programmatic focus on page load or Back/Forward draws the focus ring**
+  (Chrome treats it as keyboard focus). The modal focuses its X with
+  `focus({ focusVisible: opts.keyboard })`; openers pass `keyboard: e.detail === 0`.
+- **A breadcrumb is not a `<nav>`** (global `nav { position: fixed }`), same as the collection rail.
+- **Local Selenium: use `http://sveta.localhost:PORT`, not `127.0.0.1`/`localhost`.**
+  Drive's image host answers 429 to a `localhost` Referer after a few runs;
+  `*.localhost` resolves to the same machine and is accepted (tested 2026-11-30).
 
 - **Unknown hashes must be ignored, not routed home.** `pageFromHash()` returns
   `null` for `#main` (the skip link) and anything else it doesn't know.
