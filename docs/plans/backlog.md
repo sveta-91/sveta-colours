@@ -16,6 +16,7 @@ the server, on both sites. Out of scope: images/WebP, collection pages, room moc
 | E1.3 | Build the chosen painting page | Matches the picked prototype; prev/next inside the collection; sold state; Inquire; modal links to it; all strings through `t()`; Selenium screenshots both sites | #6 |
 | E1.4 | Cloudflare Worker: head, JSON-LD, sitemap | `wrangler dev`: curl shows each painting's own og:image for every slug, unknown slug → 404 + noindex, escaped special characters, valid sitemap; both hosts | #7 |
 | E1.5 | Go live behind Cloudflare (asks Sveta first) | `www` proxied, Full SSL, routes fail-open; curl checks on live; Facebook debugger + Telegram preview correct; sitemap in Search Console; rollback written down | #8 |
+| E1.6 | Search Console for both sites, sitemaps submitted | both properties verified, sitemaps "Success", one painting per site passes URL Inspection with structured data | #14 |
 
 ## E2 (#2): traffic for the admin (epic)
 
