@@ -27,7 +27,9 @@ One folder per artist. `index.html` is shared code plus one generated block
     Collections page show them, e.g. `["Watercolor", "Acrylic", "Flowers"]`. Names it
     leaves out follow, A to Z; empty or missing → all A to Z.
   - Languages: `languages` (`["en", "ru"]` shows the EN·RU switch; English is the
-    default), `stringsRu` (Russian for each `strings` key), `collectionsRu`
+    default; `["en"]` turns the switch off and the site stays English, ignoring
+    `?lang=ru` and a remembered choice: olgazai.com since 2026-12-02; the Russian
+    settings below stay, so turning it back on is one line), `stringsRu` (Russian for each `strings` key), `collectionsRu`
     (collection name → Russian label; the English name stays the key and the URL),
     `textDocsRu` (published Russian Docs, optional), `artist.locationRu`. Paintings
     take Russian from the sheet's optional `title_ru`, `description_ru`, `medium_ru`
