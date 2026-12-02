@@ -1,7 +1,7 @@
 /* Olga Zai, look B ("grey wall"). Loaded after the shared styles. */
 
 /* Logo: spaced capitals, like a name on a gallery wall */
-nav .logo { text-transform: uppercase; letter-spacing: 0.24em; font-size: 1.12rem; font-weight: 600; }
+nav .logo { letter-spacing: 0.04em; font-size: 1.3rem; font-weight: 600; }
 /* Cormorant reads small: a larger home title than the shared one */
 .hero-title { font-weight: 500; font-size: clamp(2.1rem, 2.7vw, 3.1rem); }
 @media (min-width: 1800px) { .hero-title { font-size: clamp(3rem, 2.6vw, 3.9rem); } }
