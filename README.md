@@ -56,7 +56,7 @@ scripts/
   testdata/make_skewed.py        — synthetic framed, skewed painting photo with known corners (used by verify_admin.py)
   sync_texts.py                  — compare the published text Docs with the texts/ backups; --write updates them (`--site` required)
   site_config.py                 — per-site settings for the Python tools (`--site`, from sites/<name>/site.json)
-  dev.sh                         — start the local static server for the photo manager
+  dev.sh                         — local static server: repo root on :8000 (Sveta's site, photo manager); `dev.sh olga` builds dist/ and serves it on :8001
   templates/                     — reusable Selenium verify templates
 admin/
   index.html                     — the photo manager, live at <site>/admin/ behind Google sign-in: prepared image → watermark → AI title/description → Drive + sheet → live check
