@@ -53,7 +53,7 @@ read it before touching this code. Drive upload from this track is still unimple
 `index.html` fetches the published-CSV snapshot of the `Paintings` sheet, parses it
 client-side with a case-insensitive `get('column')` helper, and renders. Every field
 degrades gracefully. **Newest first:** new paintings go to the bottom of the sheet, so the
-site reads it bottom-up (All Paintings, collections after their numbered paintings,
+site reads it bottom-up (All Paintings, strictly within each size section; collections after their numbered paintings,
 Greeting Cards, previous/next). JS constants are the safety net (`HERO_PIN_TITLE`,
 `FEATURED_TITLES`) so an emptied column never blanks the home page.
 

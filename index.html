@@ -3951,10 +3951,10 @@ function renderPaintings() {
   // by URL, but isn't linked from here anymore.
   const works = PAINTINGS;
 
-  // Partition by size class. Interleave portrait/landscape within each
-  // chapter so adjacent same-orientation cards don't stack into bands.
-  const large = interleaveByOrientation(works.filter(p => sizeChapterFor(p) === 'large'));
-  const small = interleaveByOrientation(works.filter(p => sizeChapterFor(p) === 'small'));
+  // Partition by size class. Inside each chapter: strictly newest first
+  // (PAINTINGS order, see loadFromSheet), no orientation reshuffle.
+  const large = works.filter(p => sizeChapterFor(p) === 'large');
+  const small = works.filter(p => sizeChapterFor(p) === 'small');
   const unknown = works.filter(p => sizeChapterFor(p) === 'unknown');
 
   const chapter = (title, items, id) => items.length
@@ -3982,7 +3982,7 @@ function renderPaintings() {
   } else {
     body = chapter(SITE.strings.chapterLarge, large, 'works-large')
          + chapter(SITE.strings.chapterSmall, small, 'works-small')
-         + chapter(t('Other works'), interleaveByOrientation(unknown), 'works-other');
+         + chapter(t('Other works'), unknown, 'works-other');
   }
 
   return `
