@@ -17,7 +17,8 @@ One folder per artist. `index.html` is shared code plus one generated block
   - `files`: what the build copies next to `index.html` (`texts`, `images`,
     `icons`, `favicon`), as repo paths.
   - `site`: becomes `const SITE` in the page. Name, domain, `artist`, contact email,
-    currency, `formEndpoint`, `sheetCsvUrl`, `textDocs` (published Google Docs),
+    currency, `formEndpoint`, `sheetCsvUrl`, `textDocs` (published Google Docs in the
+    artist's own Drive, never Sveta's: `docs/new-artist-onboarding.md` step 9),
     `heroPinTitle` / `featuredTitles` (safety nets when the sheet's `hero` / `recent`
     are empty), `chapterBy` (`size` or `medium` for the All paintings chapters),
     `portrait` (null → none), `placeholderGradients` (card backgrounds before an
