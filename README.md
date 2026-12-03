@@ -18,6 +18,7 @@ texts/                           — backup copies of the long site texts ([labe
 images/                          — local fallbacks for site photos served from Drive
   sveta-portrait.jpg             — painter photo (home hero, desktop); live copy is Drive file 1b-kjtmZ97SymW3DDZ7VI7XlgRNajyztm
   hero-studio-phone.jpg          — phone home backdrop (SITE.heroBackdrop): 620×1024 slice of the studio picture, washed out behind the headline
+  sveta-studio.jpeg              — studio photo (home "On painting" section, artist.studioPhotoUrl); served from here, not Drive
   og-image.jpg                   — 1200×630 link-preview picture (og:image / twitter:image): Held Summer, Where the Forest Breathes, Autumn Light on --bg
 sites/                           — one folder per artist; build_site.py renders index.html's SITE block from it
   README.md                      — fields, commands, Cloudflare Pages setup for olgazai.com
