@@ -52,7 +52,9 @@ read it before touching this code. Drive upload from this track is still unimple
 
 `index.html` fetches the published-CSV snapshot of the `Paintings` sheet, parses it
 client-side with a case-insensitive `get('column')` helper, and renders. Every field
-degrades gracefully; JS constants are the safety net (`HERO_PIN_TITLE`,
+degrades gracefully. **Newest first:** new paintings go to the bottom of the sheet, so the
+site reads it bottom-up (All Paintings, collections after their numbered paintings,
+Greeting Cards, previous/next). JS constants are the safety net (`HERO_PIN_TITLE`,
 `FEATURED_TITLES`) so an emptied column never blanks the home page.
 
 **Per-artist values live in `sites/<name>/`, not in `index.html`.** The block between
@@ -79,7 +81,7 @@ nets, the artist's short wording) is generated. Change Sveta's values in
 | `cover` *(optional, after `recent`)* | Collection name(s) this painting is the button picture for, e.g. `Forest`. Blank → first available painting in the collection's order |
 | `title_ru`, `description_ru` *(optional, at the end)* | Russian for the RU version (EN·RU switch). Start as a plain translation; Sveta may edit. Tools fill **only empty cells** and never overwrite them (`push_painting.py --title-ru/--description-ru`, `fill_ru.py`, photo manager). Empty → the Russian page shows English |
 | `ru_source` *(optional, at the end)* | 8-hex sha1 of the English title + description the Russian was made from. Written by the tools; `audit_gallery.py` warns when the English changed since. Don't edit by hand |
-| `order` *(optional)* | Position inside collections: `3` (every collection) or `Forest:2,Seasons:5`. Also accepted inline in `collection`: `Big City:1` (wins over `order`). Numbered first, then the rest in sheet order |
+| `order` *(optional)* | Position inside collections: `3` (every collection) or `Forest:2,Seasons:5`. Also accepted inline in `collection`: `Big City:1` (wins over `order`). Numbered first, then the rest newest first (bottom row of the sheet first) |
 
 **Long site texts** (home headline and paragraphs, About, FAQ) are read at load from three
 **published Google Docs** in the sveta.colours Drive (`home`, `about`, `faq`; links in

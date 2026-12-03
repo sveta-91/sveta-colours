@@ -2726,9 +2726,12 @@ async function loadFromSheet() {
     const rows = parseCSV(text);
     if (rows.length < 2) throw new Error('Sheet appears empty');
     const headers = rows[0].map(h => h.toLowerCase().replace(/[^a-z]/g,''));
+    // Newest first: new paintings are added at the bottom of the sheet, so
+    // the list is read bottom-up. p.id keeps the sheet row (links, slugs).
     const paintings = rows.slice(1)
       .map((row, i) => sheetRowToPainting(row, headers, i))
-      .filter(p => p.title);
+      .filter(p => p.title)
+      .reverse();
     if (paintings.length > 0) PAINTINGS = paintings;
   } catch (err) {
     console.warn('Could not load from Google Sheet:', err.message);
@@ -3628,7 +3631,7 @@ function interleaveByOrientation(items) {
 /* Assigns a stable global catalog number to every painting (1-indexed in
    Sheet order). Same painting shows the same № wherever it appears. */
 function assignCatalogNumbers() {
-  PAINTINGS.forEach((p, i) => { p.catalogNumber = i + 1; });
+  PAINTINGS.slice().sort((a, b) => a.id - b.id).forEach((p, i) => { p.catalogNumber = i + 1; });
 }
 
 // Fallback hero pin if the Sheet's `hero` column is unset. Sheet wins
@@ -4054,7 +4057,8 @@ function orderIn(p, name) {
 }
 
 // A collection's paintings in Sveta's order: numbered first (ascending),
-// then the rest in sheet order. Array.sort is stable, so ties keep sheet order.
+// then the rest newest first (PAINTINGS is already newest first, see
+// loadFromSheet). Array.sort is stable, so ties keep that order.
 function collectionItems(name) {
   return PAINTINGS
     .filter(p => (p.collections || []).includes(name))
@@ -4211,7 +4215,7 @@ function renderFAQ() {
 
 function renderPastWork() {
   // Sold pieces sorted by year descending (most recent first); pieces
-  // without a year fall to the end but keep their relative Sheet order.
+  // without a year fall to the end, newest first (the PAINTINGS order).
   const sold = PAINTINGS.filter(p => p.sold).slice().sort((a, b) => {
     const ya = parseInt(a.year, 10);
     const yb = parseInt(b.year, 10);

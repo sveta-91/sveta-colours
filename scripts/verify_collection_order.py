@@ -15,7 +15,7 @@ and compares with what the page shows. Nothing assumes a collection is
 un-numbered, so reordering in the sheet doesn't break it.
 
 Part 2 wipes one collection's ordering in memory (never in the sheet) and
-drives the rules with synthetic values: blank → sheet order, 1..n reverses,
+drives the rules with synthetic values: blank → newest (lowest sheet row) first, 1..n reverses,
 cover picks the picture, "A:1,B:99" moves one painting in both. A and B are
 tools.orderTestCollections in site.json (Sveta: Forest, Seasons); when that is
 empty the test takes the largest collection and one that shares a painting.
@@ -42,7 +42,8 @@ time.sleep(1)
 
 # Independent re-statement of the documented rule (CLAUDE.md sheet schema):
 # inline "Name:N" in collection wins, else `order` ("3" or "Forest:2,..."),
-# numbered first ascending, then the rest in sheet order.
+# numbered first ascending, then the rest newest first: the lower the sheet
+# row (p.id = row number), the earlier. Independent of PAINTINGS' array order.
 EXPECT_JS = """
 const pos = (p, name) => {
   const k = name.toLowerCase();
@@ -53,9 +54,8 @@ const pos = (p, name) => {
   for (const part of raw.split(',')) { const [n, v] = part.split(':'); if (v && n.trim().toLowerCase() === k) return +v; }
   return Infinity;
 };
-const expectOrder = name => PAINTINGS.map((p, i) => ({p, i}))
-  .filter(x => (x.p.collections || []).includes(name))
-  .sort((a, b) => (pos(a.p, name) - pos(b.p, name)) || (a.i - b.i)).map(x => x.p);
+const expectOrder = name => PAINTINGS.filter(p => (p.collections || []).includes(name))
+  .sort((a, b) => (pos(a, name) - pos(b, name)) || (b.id - a.id));
 const expectCover = name => { const l = expectOrder(name).filter(p => p.image);
   return (l.find(p => (p.cover || []).includes(name.toLowerCase())) || l.find(p => !p.sold) || l[0]).image; };
 const titles = () => [...document.querySelectorAll('.coll-main .painting-card .card-title')].map(x => x.textContent);
@@ -87,10 +87,10 @@ r = d.execute_script(EXPECT_JS + """
     B = shared ? shared.collections.find(c => c !== A) : null;
   }
   out.A = A; out.B = B;
-  const forest = PAINTINGS.filter(p => p.collections.includes(A));
+  const forest = PAINTINGS.filter(p => p.collections.includes(A)).sort((a, b) => b.id - a.id);  // newest first
   const wipe = () => forest.forEach(p => { p.order = ''; p.cover = []; p.collOrder = {}; });
   const go = n => { showPage('collection:' + n); return titles(); };
-  out.sheetOrder = forest.map(p => p.title);
+  out.newestFirst = forest.map(p => p.title);
   wipe(); render(); out.blank = go(A);
   out.blankCover = thumbSrc(A); out.blankExpect = (forest.find(p => p.image && !p.sold) || forest[0]).image;
   forest.forEach((p, i) => { p.order = String(forest.length - i); });
@@ -104,9 +104,9 @@ r = d.execute_script(EXPECT_JS + """
   out.both = both ? both.title : null; out.firstForest = go(A)[0]; out.firstSeasons = B ? go(B)[0] : null;
   return out;""", PAIR)
 print(f"   synthetic part on {r['A']}" + (f" + {r['B']}" if r['B'] else ""))
-check("blank: page keeps sheet order", r["blank"] == r["sheetOrder"], r)
+check("blank: page shows newest first", r["blank"] == r["newestFirst"], r)
 check("blank: picture = first available painting", r["blankCover"].startswith(r["blankExpect"]), r)
-check("order 1..n reverses the collection", r["reversed"] == list(reversed(r["sheetOrder"])), r["reversed"])
+check("order 1..n reverses the collection", r["reversed"] == list(reversed(r["newestFirst"])), r["reversed"])
 check("cover column picks the button picture", r["coverSrc"].startswith(r["pickImg"]), [r["coverSrc"], r["pickImg"]])
 if r["both"]:
     check(f"'{r['A']}:1' puts it first in {r['A']}", r["firstForest"] == r["both"], r)
