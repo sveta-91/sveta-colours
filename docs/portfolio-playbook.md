@@ -301,6 +301,12 @@ Two fonts per page, chosen by Sveta on 2026-11-09 after a six-font prototype:
   smaller than the page headline.
 - Check: every visible text node on every page and in the popup computes to
   Marcellus or Inter, `font-style: normal`.
+- **No capitals anywhere** (Sveta, 2026-12-02: "nothing should be caps lock",
+  both sites): no `text-transform: uppercase`/`capitalize`, no small-caps, no
+  words typed in capitals. Labels stay normal case with normal letter-spacing
+  (0.01em), at least 0.85rem. Only abbreviations stay capital (FAQ, CAD, USA,
+  EN · RU). `verify_site.py --smoke` fails on any other capitals; a new
+  abbreviation goes into `CAPS_ALLOW` there (or `--caps-allow WORD` once).
 
 ## Interaction patterns
 

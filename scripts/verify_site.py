@@ -55,6 +55,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -79,6 +80,8 @@ def site_local_index(name: str) -> str:
 
 DEFAULT_SELECTOR = ".painting-card"
 DEFAULT_WINDOW = "1440x1800"
+PHONE_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+            "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
 SCREENSHOT_DIR = "/tmp/hover-test"
 
 # G6 — the modal really is .modal-overlay.open. Two verify scripts were
@@ -348,14 +351,23 @@ class Session:
 
         self.args = args
         self.out = out
-        w, h = args.window.lower().replace("×", "x").split("x")
+        self.shots: list[str] = []
         opts = Options()
-        opts.add_argument(f"--window-size={int(w)},{int(h)}")
         if args.headless:
             opts.add_argument("--headless=new")
+        opts.add_argument("--hide-scrollbars")
+        if args.phone:
+            # A real phone layout: 390x844 CSS px, 2x pixels, an iPhone user
+            # agent (the site's phone CSS and touch paths see a phone).
+            opts.add_experimental_option("mobileEmulation", {
+                "deviceMetrics": {"width": 390, "height": 844, "pixelRatio": 2},
+                "userAgent": PHONE_UA})
+            self.driver = webdriver.Chrome(options=opts)
+            return
+        w, h = args.window.lower().replace("×", "x").split("x")
+        opts.add_argument(f"--window-size={int(w)},{int(h)}")
         # Deterministic rendering across runs.
         opts.add_argument("--force-device-scale-factor=1")
-        opts.add_argument("--hide-scrollbars")
         self.driver = webdriver.Chrome(options=opts)
         self.driver.set_window_size(int(w), int(h))
 
@@ -518,6 +530,7 @@ class Session:
         else:
             self.driver.save_screenshot(path)
         self.out.say(f"screenshot: {path}")
+        self.shots.append(path)
         return path
 
     def quit(self) -> None:
@@ -656,6 +669,9 @@ examples:
       --computed-style transform --hover '.painting-card .card-image-inner' \\
       --screenshot card-hover
 
+  # phone screenshot of the home page, opened in Chrome
+  verify_site.py --site sveta --phone --page home --screenshot home-phone --open
+
   # local dev server (scripts/dev.sh)
   verify_site.py --url http://localhost:8000/ --page about \\
       --selector '.about-full p' --computed-style font-size --dump-geometry
@@ -672,6 +688,33 @@ SMOKE_PAGES = ("home", "recent", "paintings", "cards", "collections",
 SMOKE_TEXT_KEY = {"home": "home", "about": "about", "faq": "faq"}
 # Pages that must show at least one image (cards/recent may legitimately be empty).
 SMOKE_NEED_IMAGES = {"home", "paintings", "collection:*"}
+
+# No capitals on the sites (Sveta, 2026-12-02: "nothing should be caps lock").
+# Abbreviations are the only all-caps words allowed; extend with --caps-allow.
+CAPS_ALLOW = {"FAQ", "CAD", "USD", "USA", "США", "EN", "RU"}
+
+SMOKE_CAPS_JS = r"""
+// Visible elements whose CSS turns text into capitals, and all-caps words
+// (3+ letters) in visible text. Returns short "where: what" strings.
+const allow = new Set(arguments[0]);
+const out = new Set();
+for (const e of document.querySelectorAll('body *')) {
+  if (!e.getClientRects().length) continue;
+  const cs = getComputedStyle(e);
+  if (cs.visibility === 'hidden') continue;
+  const own = [...e.childNodes].filter(n => n.nodeType === 3)
+    .map(n => n.textContent).join(' ').trim();
+  const tag = e.tagName.toLowerCase() + (e.className && typeof e.className === 'string'
+    ? '.' + e.className.trim().split(/\s+/)[0] : '');
+  if (own && /^(uppercase|capitalize)$/.test(cs.textTransform))
+    out.add(`${tag}: text-transform ${cs.textTransform} "${own.slice(0, 30)}"`);
+  if (own && /caps/.test(cs.fontVariantCaps))
+    out.add(`${tag}: font-variant ${cs.fontVariantCaps} "${own.slice(0, 30)}"`);
+  for (const w of own.match(/(?<![A-Za-zА-Яа-яЁё])[A-ZА-ЯЁ]{3,}(?![a-zа-яё])/g) || [])
+    if (!allow.has(w)) out.add(`${tag}: "${w}"`);
+}
+return [...out].slice(0, 6);
+"""
 
 SMOKE_PAGE_JS = r"""
 // Only rendered images count: a layout may hide a whole block at some widths
@@ -819,6 +862,10 @@ def run_smoke(args, out: Out) -> int:
                         bad.append(f"text source {r['text']!r}")
                     if errs:
                         bad.append(f"JS errors: {errs}")
+                    caps = driver.execute_script(
+                        SMOKE_CAPS_JS, sorted(CAPS_ALLOW | set(args.caps_allow)))
+                    if caps:
+                        bad.append(f"capitals: {caps}")
                     recovered = retried - len(r["broken"]) if retried else 0
                     if recovered > 0:
                         warn += f"  ({recovered} img loaded on retry)"
@@ -893,6 +940,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--screenshot", metavar="NAME",
                    help=f"save {SCREENSHOT_DIR}/NAME.png; with --hover/--click "
                         "saves NAME-before.png and NAME-after.png")
+    p.add_argument("--phone", action="store_true",
+                   help="emulate a phone (390x844 CSS px, 2x pixels, iPhone user "
+                        "agent) instead of --window; for one-page checks and "
+                        "screenshots (--smoke has --smoke-widths)")
+    p.add_argument("--open", action="store_true",
+                   help="open the screenshots in Google Chrome afterwards")
+    p.add_argument("--caps-allow", action="append", default=[], metavar="WORD",
+                   help="repeatable; an extra all-caps word --smoke accepts "
+                        f"(always allowed: {', '.join(sorted(CAPS_ALLOW))})")
     p.add_argument("--full-page", action="store_true",
                    help="full-page screenshot via CDP instead of viewport-only")
     p.add_argument("--window", default=DEFAULT_WINDOW, metavar="WxH",
@@ -916,7 +972,9 @@ def build_parser() -> argparse.ArgumentParser:
                         "the first collection, about, faq) in each of the site's languages "
                         "at each --smoke-widths: page landed, html lang, title, images "
                         "loaded after a slow scroll, long-text source (doc / backup), "
-                        "no horizontal scroll, no JS errors. One line per page; exit 6 "
+                        "no horizontal scroll, no JS errors, no capitals "
+                        "(CSS uppercase/small-caps or all-caps words outside "
+                        "--caps-allow). One line per page; exit 6 "
                         "on any failure. Always headless. Works with --url "
                         "(localhost, *.pages.dev, live) and --screenshot NAME")
     p.add_argument("--smoke-widths", default="1440,390", metavar="W,W",
@@ -1029,6 +1087,9 @@ def main(argv=None) -> int:
                 session.screenshot(f"{shot}-after")
     finally:
         session.quit()
+
+    if args.open and session.shots:
+        subprocess.run(["open", "-a", "Google Chrome", *session.shots], check=False)
 
     if args.as_json:
         json.dump(result, sys.stdout, indent=2, default=str)
