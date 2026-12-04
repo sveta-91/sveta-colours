@@ -462,6 +462,13 @@ the site's own domain, so localhost and previews never count.
 - Page views come from the tracker itself, including `/paintings/<slug>`.
 - `track(name, data)` adds: `painting-quick-view` (slug), `inquiry-open`,
   `inquiry-sent` (intent, painting), `language-switch`. `buy-click` comes with #11.
+- `sveta-colours.com/admin/` shows a **Visitors** table under the top bar: each site
+  in `analytics.adminPanel` (Sveta Colours, Olga Zai), visitors and views for today,
+  7 and 30 days, inquiries sent/opened in 30 days. Read in the browser through the
+  public share link `analytics.shareUrl` (Umami's API keys need the paid plan): GET
+  `<share>/api/share/<id>` gives a token, then `gateway-us.umami.is/api/websites/<id>/stats`
+  with headers `x-umami-share-token` and `x-umami-share-context: 1`, `hostname=<host>`.
+  Anyone with the share link can read the numbers, nobody can change anything.
 - `/admin/` top bar: "Traffic ↗" (the Umami dashboard, needs the login) and a
   switch that keeps the current browser out of the numbers (`localStorage
   'umami.disabled'`, shared with the site: same origin).

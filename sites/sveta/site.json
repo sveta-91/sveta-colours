@@ -32,7 +32,12 @@
   "site": {
     "name": "Sveta Colours",
     "domain": "sveta-colours.com",
-    "analytics": { "umamiWebsiteId": "33c66e2a-0721-43d2-9a36-38fbe0720100", "dashboardUrl": "https://cloud.umami.is/analytics/us/websites/33c66e2a-0721-43d2-9a36-38fbe0720100?hostname=eq.www.sveta-colours.com" },
+    "analytics": { "umamiWebsiteId": "33c66e2a-0721-43d2-9a36-38fbe0720100", "dashboardUrl": "https://cloud.umami.is/analytics/us/websites/33c66e2a-0721-43d2-9a36-38fbe0720100?hostname=eq.www.sveta-colours.com",
+      "shareUrl": "https://cloud.umami.is/analytics/us/share/TRWg1F43CqM0Cs8Z",
+      "adminPanel": [
+        { "name": "Sveta Colours", "host": "www.sveta-colours.com" },
+        { "name": "Olga Zai", "host": "olgazai.com" }
+      ] },
     "artist": {
       "name": "Sveta",
       "location": "Thornhill, Ontario, Canada",
