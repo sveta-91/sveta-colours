@@ -451,8 +451,10 @@ and grep for it everywhere.
 
 Umami Cloud (free Hobby plan, account sveta.colours@gmail.com, since 2026-11-30).
 Cookie-free, so no consent banner. Switch: `site.analytics.umamiWebsiteId` in
-`sites/<name>/site.json`; empty = no tracker (olgazai.com until Olga has her own
-account). The tracker is injected by `loadAnalytics()` with `data-domains` set to
+`sites/<name>/site.json`; empty = no tracker. The free plan holds **one** website,
+so olgazai.com (since 2026-12-03, Sveta's choice) reports into the same Umami
+website as sveta-colours.com; each site's `dashboardUrl` carries
+`?hostname=<host>` so "Traffic ↗" opens that site's numbers only. The tracker is injected by `loadAnalytics()` with `data-domains` set to
 the site's own domain, so localhost and previews never count.
 
 - Page views come from the tracker itself, including `/paintings/<slug>`.
