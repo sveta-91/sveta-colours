@@ -454,7 +454,9 @@ Cookie-free, so no consent banner. Switch: `site.analytics.umamiWebsiteId` in
 `sites/<name>/site.json`; empty = no tracker. The free plan holds **one** website,
 so olgazai.com (since 2026-12-03, Sveta's choice) reports into the same Umami
 website as sveta-colours.com; each site's `dashboardUrl` carries
-`?hostname=<host>` so "Traffic ↗" opens that site's numbers only. The tracker is injected by `loadAnalytics()` with `data-domains` set to
+`?hostname=eq.<host>` (the `eq.` is Umami's operator; without it Umami cuts the
+host at the first dot) so "Traffic ↗" opens that site's numbers only. Umami drops
+headless-Chrome visits as bots: check counting with a real browser visit. The tracker is injected by `loadAnalytics()` with `data-domains` set to
 the site's own domain, so localhost and previews never count.
 
 - Page views come from the tracker itself, including `/paintings/<slug>`.

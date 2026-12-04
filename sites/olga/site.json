@@ -32,7 +32,7 @@
   "site": {
     "name": "Olga Zai",
     "domain": "olgazai.com",
-    "analytics": { "umamiWebsiteId": "33c66e2a-0721-43d2-9a36-38fbe0720100", "dashboardUrl": "https://cloud.umami.is/analytics/us/websites/33c66e2a-0721-43d2-9a36-38fbe0720100?hostname=olgazai.com" },
+    "analytics": { "umamiWebsiteId": "33c66e2a-0721-43d2-9a36-38fbe0720100", "dashboardUrl": "https://cloud.umami.is/analytics/us/websites/33c66e2a-0721-43d2-9a36-38fbe0720100?hostname=eq.olgazai.com" },
     "artist": {
       "name": "Olga Zai",
       "location": "Thornhill, Ontario, Canada",
