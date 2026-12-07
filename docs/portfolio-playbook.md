@@ -453,7 +453,10 @@ Umami Cloud (free Hobby plan, account sveta.colours@gmail.com, since 2026-11-30)
 Cookie-free, so no consent banner. Switch: `site.analytics.umamiWebsiteId` in
 `sites/<name>/site.json`; empty = no tracker. The free plan holds **one** website,
 so olgazai.com (since 2026-12-03, Sveta's choice) reports into the same Umami
-website as sveta-colours.com; each site's `dashboardUrl` carries
+website as sveta-colours.com, and so does giftfilm.art (since 2026-12-07, Sveta's
+choice; repo giftfilm-site; its events: `clip-sound` {clip}, `request-sent` {package}).
+Unfiltered totals and the share link therefore mix three sites: always read
+by hostname. Each site's `dashboardUrl` carries
 `?hostname=eq.<host>` (the `eq.` is Umami's operator; without it Umami cuts the
 host at the first dot) so "Traffic ↗" opens that site's numbers only. Umami drops
 headless-Chrome visits as bots: check counting with a real browser visit. The tracker is injected by `loadAnalytics()` with `data-domains` set to
