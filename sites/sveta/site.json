@@ -36,7 +36,9 @@
       "shareUrl": "https://cloud.umami.is/analytics/us/share/TRWg1F43CqM0Cs8Z",
       "adminPanel": [
         { "name": "Sveta Colours", "host": "www.sveta-colours.com" },
-        { "name": "Olga Zai", "host": "olgazai.com" }
+        { "name": "Olga Zai", "host": "olgazai.com" },
+        { "name": "GiftFilm", "host": "giftfilm.art",
+          "events": [["request-sent", "requests sent"], ["clip-sound", "played a clip with sound"]] }
       ] },
     "artist": {
       "name": "Sveta",

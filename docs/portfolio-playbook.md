@@ -466,8 +466,11 @@ the site's own domain, so localhost and previews never count.
 - `track(name, data)` adds: `painting-quick-view` (slug), `inquiry-open`,
   `inquiry-sent` (intent, painting), `language-switch`. `buy-click` comes with #11.
 - `sveta-colours.com/admin/` shows a **Visitors** table under the top bar: each site
-  in `analytics.adminPanel` (Sveta Colours, Olga Zai), visitors and views for today,
-  7 and 30 days, inquiries sent/opened in 30 days. Read in the browser through the
+  in `analytics.adminPanel` (Sveta Colours, Olga Zai, GiftFilm), visitors and views for today,
+  7 and 30 days, and that site's events in 30 days: `events: [[event, label], ...]`
+  per row, first one the main count (default `inquiry-sent`, `inquiry-open`;
+  GiftFilm: `request-sent`, `clip-sound`). giftfilm.art has no /admin/, so the
+  `umami.disabled` switch here doesn't cover it (localStorage is per origin). Read in the browser through the
   public share link `analytics.shareUrl` (Umami's API keys need the paid plan): GET
   `<share>/api/share/<id>` gives a token, then `gateway-us.umami.is/api/websites/<id>/stats`
   with headers `x-umami-share-token` and `x-umami-share-context: 1`, `hostname=<host>`.

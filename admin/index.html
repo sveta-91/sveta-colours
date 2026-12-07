@@ -1513,10 +1513,12 @@ function trafficControls(bar){
   bar.appendChild(span);
 }
 
-// Traffic numbers per site (sveta-colours.com/admin/ shows both sites). Read through
-// Umami's public share link: no login or API key (the API needs a paid plan). Both
-// sites report into one Umami website; each row filters by its hostname.
+// Traffic numbers per site (sveta-colours.com/admin/ lists every site in
+// analytics.adminPanel: the two art sites and giftfilm.art). Read through Umami's
+// public share link: no login or API key (the API needs a paid plan). All of them
+// report into one Umami website; each row filters by its hostname.
 const UMAMI_GATEWAY = 'https://gateway-us.umami.is/api';
+const DEFAULT_PANEL_EVENTS = [['inquiry-sent', 'sent'], ['inquiry-open', 'opened the form']];
 async function umamiShare(shareUrl){
   const id = shareUrl.split('/share/')[1];
   const r = await fetch(shareUrl.replace('/share/', '/api/share/'));
@@ -1547,14 +1549,18 @@ async function trafficPanel(){
       const stats = await Promise.all(ranges.map(([, st]) => u.get('stats', { startAt: st, endAt: now, hostname: s.host })));
       const ev = await u.get('metrics', { startAt: ranges[2][1], endAt: now, type: 'event', hostname: s.host });
       const n = name => (ev.find(e => e.x === name) || {}).y || 0;
-      return { s, stats, sent: n('inquiry-sent'), opened: n('inquiry-open') };
+      // Each row names its own events in site.json (adminPanel[].events: [[event, label], ...]);
+      // the first is the main count, the rest go in brackets. Default: the art sites' inquiry form.
+      const evs = (s.events || DEFAULT_PANEL_EVENTS).map(([name, label]) => ({ count: n(name), label }));
+      return { s, stats, evs };
     }));
     const cell = st => `<td style="padding:3px 14px 3px 0;text-align:right"><b>${st.visitors}</b> <span style="color:#3d3a33">(${st.pageviews} ${st.pageviews === 1 ? 'view' : 'views'})</span></td>`;
     const th = 'style="padding:3px 14px 3px 0;text-align:right;font-weight:600"';
     box.innerHTML = `<table style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:3px 18px 3px 0">Visitors</th>`
-      + ranges.map(([l]) => `<th ${th}>${l}</th>`).join('') + `<th ${th}>Inquiries, 30 days</th><th></th></tr></thead><tbody>`
+      + ranges.map(([l]) => `<th ${th}>${l}</th>`).join('') + `<th ${th}>Inquiries and requests, 30 days</th><th></th></tr></thead><tbody>`
       + rows.map(r => `<tr><td style="padding:3px 18px 3px 0;font-weight:600">${r.s.name}</td>${r.stats.map(cell).join('')}`
-        + `<td style="padding:3px 14px 3px 0;text-align:right">${r.sent} sent <span style="color:#3d3a33">(${r.opened} opened the form)</span></td>`
+        + `<td style="padding:3px 14px 3px 0;text-align:right">${r.evs[0].count} ${r.evs[0].label}`
+        + (r.evs.length > 1 ? ` <span style="color:#3d3a33">(${r.evs.slice(1).map(e => `${e.count} ${e.label}`).join(', ')})</span>` : '') + `</td>`
         + `<td><a style="color:inherit" href="${a.shareUrl}?hostname=eq.${encodeURIComponent(r.s.host)}" target="_blank" rel="noopener">details ↗</a></td></tr>`).join('')
       + '</tbody></table>';
   } catch (e) {
