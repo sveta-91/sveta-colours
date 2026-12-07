@@ -37,7 +37,7 @@
       "adminPanel": [
         { "name": "Sveta Colours", "host": "www.sveta-colours.com" },
         { "name": "Olga Zai", "host": "olgazai.com" },
-        { "name": "GiftFilm", "host": "giftfilm.art",
+        { "name": "GiftFilm", "host": "giftfilm.art", "selfSwitchUrl": "https://giftfilm.art/admin/",
           "events": [["request-sent", "requests sent"], ["clip-sound", "played a clip with sound"]] }
       ] },
     "artist": {

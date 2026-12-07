@@ -1561,7 +1561,10 @@ async function trafficPanel(){
       + rows.map(r => `<tr><td style="padding:3px 18px 3px 0;font-weight:600">${r.s.name}</td>${r.stats.map(cell).join('')}`
         + `<td style="padding:3px 14px 3px 0;text-align:right">${r.evs[0].count} ${r.evs[0].label}`
         + (r.evs.length > 1 ? ` <span style="color:#3d3a33">(${r.evs.slice(1).map(e => `${e.count} ${e.label}`).join(', ')})</span>` : '') + `</td>`
-        + `<td><a style="color:inherit" href="${a.shareUrl}?hostname=eq.${encodeURIComponent(r.s.host)}" target="_blank" rel="noopener">details ↗</a></td></tr>`).join('')
+        + `<td><a style="color:inherit" href="${a.shareUrl}?hostname=eq.${encodeURIComponent(r.s.host)}" target="_blank" rel="noopener">details ↗</a>`
+        // A site without this /admin/ page keeps its own "don't count me" switch (localStorage is per origin).
+        + (r.s.selfSwitchUrl ? ` · <a style="color:inherit" href="${r.s.selfSwitchUrl}" target="_blank" rel="noopener">stop counting this browser on ${r.s.host} ↗</a>` : '')
+        + `</td></tr>`).join('')
       + '</tbody></table>';
   } catch (e) {
     $('trafficNote').textContent = `could not load (${e.message}).`;
