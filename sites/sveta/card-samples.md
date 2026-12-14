@@ -13,9 +13,9 @@ The plugin keeps the shared «Not like this» list.
   snow, variant C2 that Sveta chose over A: narrower top margin, and B: A2 size). Only 153 dpi: a trial; the print
   needs the original scan.
 
-## «Зима 2026» — 8 cards with signatures, in ~/Documents/cards/2026-winter (approved 2026-12-08)
+## «Зима 2026» — 8 cards with signatures, in the 2026-winter card folder (approved 2026-12-08)
 
-Sources: `~/Downloads/scan (1).pdf`, `scan (2).pdf`, `scan (3).pdf`; Sveta signed every painting «Sveta M» at the
+Sources: the scans `scan (1).pdf`, `scan (2).pdf`, `scan (3).pdf`; Sveta signed every painting «Sveta M» at the
 bottom left, so turn each painting until the signature reads normally. All 5×7, one page, 4 mm white margin.
 `scan.py extract "scan (N).pdf" sN`, then `scan.py edges` and `make_card.py --medium "Original watercolour" --name SLUG`:
 

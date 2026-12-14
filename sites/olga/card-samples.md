@@ -6,9 +6,9 @@ The plugin keeps the shared «Not like this» list.
 
 The printed name is **Olga Zai** (Sveta's choice, 2026-12-14).
 
-## Olga Zai (then «Olga Zaitseva») — 8 cards for another artist, in ~/Documents/cards/2026-winter/olga (approved 2026-12-08)
+## Olga Zai (then «Olga Zaitseva») — 8 cards for another artist, in the 2026-winter/olga card folder (approved 2026-12-08)
 
-Sources: `~/IdeaProjects/branding/brands/olgazai/` (12 files, 8 paintings: scans 1424×2028 and WhatsApp photos).
+Sources: her photos and scans (12 files, 8 paintings: scans 1424×2028 and WhatsApp photos).
 Back: `--profile sites/olga/greeting-card.json` (until 2026-12-14 the flags were `--artist "Olga Zaitseva" --site www.olgazai.com
 --email olga.canvas.art@gmail.com --qr-url https://www.olgazai.com`; these 8 cards were printed with «Olga Zaitseva»).
 Duplicates: keep the bigger, less compressed file with the signature (compare with md5, then ffmpeg `psnr`: inf = same
