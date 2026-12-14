@@ -95,10 +95,10 @@
   /* Type */
   --font-display: var(--font-brand); /* was Fraunces; kept as an alias */
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  /* The site name and the home hero words (Sveta chose Marcellus, 2026-11-09).
+  /* The site name and the home hero words (Marcellus).
      One weight only — never set it bold or italic. */
   --font-brand: 'Marcellus', 'Forum', Georgia, 'Times New Roman', serif;
-  /* Font rules (Sveta, 2026-11-09): two fonts per page. Names and headings
+  /* Font rules: two fonts per page. Names and headings
      → --font-brand, upright. Everything else (body, notes, counts, menu,
      prices) → --font-body. No italic anywhere. Fraunces is no longer loaded. */
 }
@@ -336,17 +336,7 @@ const SITE = {
 <!-- SITE:END -->
 
 <style>
-/* ========================================================
-   SVETA COLOURS — V2 EDITORIAL GALLERY DESIGN
-   ========================================================
-   Palette: bone/oat with a single deep ink-blue accent.
-   Rationale: rose-dust + clay + terracotta together read
-   too "warm-craft / Etsy". Bone (#EAE6DE) is a classic
-   gallery wall tone; ink-blue (#1A2640) gives a single,
-   restrained editorial accent — used only for links and
-   the rare CTA. Sold and Available no longer have
-   competing colors; "Sold" is just italic strikethrough.
-   ======================================================== */
+/* Shared styles for every site; the theme tokens are in the SITE block above. */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -668,7 +658,7 @@ button.hero-image-wrap {
 /* --- Gallery: flex-wrap with transposed landscape dimensions --- */
 /* Portrait cards are 280×350 (image 280×350 + info ~130 = ~480 total).
    Landscape cards are 350×280 — width = portrait height, height = portrait
-   width (Sveta's symmetry rule). With align-items:stretch all cards in a
+   width (symmetry rule). With align-items:stretch all cards in a
    row match the tallest card's height; .card-info uses margin-top:auto
    to anchor at card bottom, so the landscape's shorter image leaves
    ~70px of breathing room between image and title — absorbing the
@@ -708,7 +698,7 @@ button.hero-image-wrap {
   border-top: none;
 }
 
-/* 11×14 inset — Designer's real-world-scale cue without a S/M chip. The
+/* 11×14 inset — a real-world-scale cue. The
    smaller painting size renders at 85% of the column width, centered, so
    the eye registers it as physically smaller on the wall. Title + meta +
    price stay at full column width below. */
@@ -768,7 +758,7 @@ button.hero-image-wrap {
   /* --surface-alt reads as warm matte — distinct from the page --bg so
      letterbox bars (where the photo aspect doesn't quite match the
      canvas aspect) read as intentional matting around the work, not as
-     dead space. Brainstorm-panel pick over plain --bg, 2026-06-09.
+     dead space.
      The same --surface-alt is the <img> pre-load placeholder below, so
      letterbox bars and placeholder share a tone. */
   background: var(--surface-alt);
@@ -811,10 +801,8 @@ button.hero-image-wrap {
 }
 
 /* Sold cards keep full visual presence — the "Sold" label in the price
-   slot (and the modal) carries the status. Earlier we dimmed sold cards
-   to opacity 0.7 to make the eye land on available pieces first, but it
-   read as a blur and undersold the work itself. The .is-sold class stays
-   on the card as a semantic hook for any future modal/aria treatment. */
+   slot (and the modal) carries the status. No dimming.
+   The .is-sold class stays on the card as a semantic hook. */
 
 .painting-card .card-info {
   padding: 1.35rem 0 0;
@@ -844,9 +832,7 @@ button.hero-image-wrap {
   line-height: 1.45;
 }
 
-/* Price slot sits below meta as a quiet caption-plate line. Uniform $400
-   across the available inventory means this is layout-rhythm, not signal —
-   kept whisper-weight on purpose. Sold pieces fill the same slot with the
+/* Price slot sits below meta as a quiet caption-plate line. Sold pieces fill the same slot with the
    word "Sold" so the card geometry doesn't shift between states. */
 .painting-card .card-price {
   display: block;
@@ -863,7 +849,6 @@ button.hero-image-wrap {
 }
 
 /* "Commission similar →" mailto button — only present on sold cards.
-   Buyer-recovery path so the wall doesn't dead-end at a sold piece.
    Rendered as a button (semantically correct, keyboard-focusable) but
    styled flat like a link so it reads as quiet meta, not a CTA. */
 .painting-card .card-commission {
@@ -1555,8 +1540,7 @@ button.hero-image-wrap {
 }
 
 /* --- Collection rail: picture tabs on the left of every Collections page ---
-   Chosen 2026-11-08 from the tab-design canvas (option D: B's side rail +
-   C's picture tabs). Each tab = a thumbnail of one painting in the
+   Each tab = a thumbnail of one painting in the
    collection + name + count; active = paper fill + 1.5px ink outline.
    A <div role=navigation>, not <nav>: the global `nav {position:fixed}`
    rule would pin it over the header. Rail is 220px so three 280px cards
@@ -1928,8 +1912,7 @@ footer {
   .hero { padding: 2.25rem 1.5rem 0; gap: 2rem; }
 
   /* Phone first screen: no portrait; the words sit centred on a blurred,
-     washed-out collage of the paintings, filling the screen under the nav
-     (Sveta, 2026-11-30: "more neutral than my photo"). */
+     washed-out collage of the paintings, filling the screen under the nav. */
   .hero.has-collage { padding-top: 0; }
   .hero.has-collage .hero-portrait { display: none; }
   .hero.has-collage .hero-text {
@@ -1999,9 +1982,9 @@ footer {
 }
 
 /* --- Semantic italic (replaces <em> visual abuse) --- */
-.italic { font-style: normal; } /* site rule: no italic (Sveta, 2026-11-09) */
+.italic { font-style: normal; } /* site rule: no italic */
 
-/* --- Logo: upright, no flourish (Sveta, 2026-11-09) --- */
+/* --- Logo: upright, no flourish --- */
 nav .logo {
   position: relative;
   display: inline-flex;
@@ -2129,7 +2112,7 @@ body.cursor-hide * { cursor: none !important; }
 }
 
 /* --- Big screens: the gallery grows instead of floating in empty space.
-   Nothing changes below 1800px. (olgazai plan, "Big screens") --- */
+   Nothing changes below 1800px. --- */
 @media (min-width: 1800px) {
   :root { --max-w: 1600px; --rail-w: 300px; }
   .painting-card { flex-basis: 330px; }
@@ -2433,10 +2416,7 @@ document.querySelectorAll('[data-site-aria]').forEach(e => { e.setAttribute('ari
 
 /* ========================================================
    SITE_DATA — studio/copy info, now kept in the SITE block in <head>.
-   Sveta: fill these in when ready. Empty / null values trigger
-   graceful degradation — sections, sentences, links simply
-   don't render. There are NEVER visible [TODO] markers
-   to the visitor.
+   Empty / null values: the section, sentence or link isn't rendered.
    ======================================================== */
 const SITE_DATA = SITE;
 
@@ -3829,9 +3809,6 @@ function renderHome() {
         <div class="section-title">
           <span class="eyebrow">${t('About')}</span>
           <h2>${t('From the studio')}</h2>
-          <!-- Section titles dedup: kept this as "From the studio" (single
-               "studio" mention on the home page). Process section retitled
-               to "On painting"; Testimonials is "From collectors". -->
         </div>
         <div class="about-preview reveal">
           ${renderAboutPreview()}
@@ -3850,8 +3827,7 @@ function renderHome() {
   `;
 }
 
-/* About preview — only renders sentences for which we have data.
-   The visitor never sees [TODO] or placeholder text. */
+/* About preview — only renders sentences for which we have data. */
 function renderAboutPreview() {
   // Text: texts/home.txt → [from the studio]
   return textParas('home', 'from the studio').join('');
@@ -3879,8 +3855,6 @@ function renderTestimonialsSection() {
 }
 
 function renderProcessSection() {
-  // <!-- NOTE FOR SVETA (HTML comment, never visible): the process copy below
-  //      is a draft. Edit in source if it doesn't sound like you. -->
   // A Drive link or a full URL, or a path next to index.html (images/…).
   const raw = SITE_DATA.artist.studioPhotoUrl || '';
   const photo = driveImageURL(raw) || (/^[\w./-]+\.(jpe?g|png|webp)$/i.test(raw) ? raw : '');
@@ -3894,7 +3868,6 @@ function renderProcessSection() {
           <span class="eyebrow">${t('Process')}</span>
           <h2>${t('On painting')}</h2>
         </div>
-        <!-- TODO (source-only): add real studio photo via SITE_DATA.artist.studioPhotoUrl -->
         <div class="process-grid" style="${photo ? '' : 'grid-template-columns: 1fr;'}">
           ${imageHTML}
           <div class="process-text reveal">
@@ -4708,405 +4681,6 @@ initMobileCTA();
 if (SHEET_CSV_URL) loadFromSheet();
 else textsReady.then(() => { assignCatalogNumbers(); injectPaintingsLD(); currentPage = pageFromLocation() || 'home'; render(); hydrateFromHash(); });
 </script>
-
-<!--
-================================================================
-CHANGELOG — v2 EDITORIAL REDESIGN
-================================================================
-
-DESIGN DIRECTION
-- Shifted from "warm Etsy / craft-fair" palette to "editorial gallery".
-- Decisions made (in case Sveta wants to revisit):
-  * Palette: bone/oat background (#EAE6DE), paper (#F7F5EF), with a
-    single deep ink-blue accent (#1A2640). Rationale: rose-dust +
-    clay + terracotta together pushed the site toward Etsy. One
-    restrained accent reads more like a real gallery site
-    (Tornabuoni, Hauser & Wirth, David Zwirner all use bone/cream
-    with one accent). Ink-blue chosen over oxblood/charcoal because
-    it works well for both warm-toned paintings and cool ones.
-  * Typography: replaced Cormorant Garamond with Fraunces (variable,
-    with optical sizing). Fraunces has more character at display
-    sizes (high contrast, slight quirk) and reads cleaner in body
-    italics. Inter kept for body.
-  * Gallery grid: chose CSS columns (masonry-like) over CSS grid
-    masonry because Firefox-only support for the latter is too
-    risky. Each painting card gets its own --ratio CSS variable
-    derived from widthIn/heightIn in the Sheet (or parsed from the
-    size string, default 4/5). object-fit: cover is now safe
-    because the aspect ratio matches the painting itself.
-
-CRITICAL FIXES (must-haves)
-1.  Prices now show on cards (italic Fraunces, right-aligned) and
-    in the modal (large italic display). formatPrice() refactored
-    into formatPriceText() + inline HTML in cardHTML/openModal.
-2.  Sold works no longer hidden. renderHome and renderPaintings
-    now show ALL paintings. Sold marked with strikethrough on
-    price + small italic "Sold" tag next to title. No bright
-    pill.
-3.  Hero is full-bleed: 75vh hero image (with cover), no border-
-    radius, no padding around it. Below: large Fraunces display
-    title ("Sveta / Colours"), small editorial credit line
-    (№ 01 · TITLE · MEDIUM · YEAR), italic tagline, single
-    text-link CTA (no pill).
-4.  Hero copy rewritten: "Sveta Colours" as title, editorial
-    tagline below. No more "for your home" / "warmth to the room".
-5.  Palette: bone/oat with single ink-blue accent (see above).
-6.  Fonts: Fraunces variable + Inter. Optical sizing enabled via
-    font-optical-sizing: auto and variation-settings for hero.
-7.  Gallery: CSS columns masonry, dynamic aspect ratio per card
-    via --ratio CSS variable (from widthIn/heightIn or parsed
-    from size). No border-radius on images. object-fit: cover
-    is safe because aspect matches the painting.
-8.  Card metadata: title (Fraunces 1.35rem) + italic Fraunces
-    inline meta string (e.g. "Acrylic on canvas. 2024. 16 × 20 in /
-    40.6 × 50.8 cm.") + italic price on the right. Muted grey.
-9.  Modal: 1.4fr / 380px max grid (image side flexible, text side
-    narrow). Fields render only if data exists (year, surface,
-    signed, framed, shippingFrom, certificate). Size auto-converts
-    in→cm. CTA now "Write to studio →" text-link with small
-    editorial note. Sold pieces show alt-copy + invite to
-    commission. Modal has focus trap + Esc + click-outside +
-    return-focus on close.
-10. SEO: meta description, OG tags (image is placeholder TODO),
-    Twitter card, JSON-LD VisualArtwork schema injected from
-    PAINTINGS array (top 12 works). Alt text upgraded to
-    "${title} — original ${medium} painting by Sveta".
-11. Newsletter section added (before contact). Editorial form
-    with underline-only input, no boxed button. TODO comment
-    for Buttondown/Mailchimp/ConvertKit wiring.
-12. Footer expanded into 4-column editorial: brand, browse,
-    studio, newsletter. Bottom row has © and studio-location
-    TODO.
-13. Five duplicate "Get in touch / I'd love to hear from you"
-    sections removed. ONE renderContactSection() used everywhere,
-    with terse editorial copy: "Inquiries · email · Studio
-    visits by appointment."
-14. Pill buttons → editorial. Primary btn now border-radius 4px,
-    used sparingly. Most CTAs are now underline text-links.
-    Modal CTA is text-link.
-
-NEW SECTIONS
-15. Testimonials (3 placeholder, editorial italic quotes with
-    name/city/year). Real ones need to be added — TODO comment.
-16. Process/Studio section: 2-col layout, placeholder photo +
-    short 80-120-word process text. TODO comments for real photos
-    and Sveta to refine the text.
-17. FAQ: 8 questions with <details>/<summary>, no JS. Placeholder
-    answers with TODOs for shipping country, payment plan
-    thresholds, framing cost ranges.
-18. Selected exhibitions section: empty-state placeholder for
-    Sveta to fill in.
-19. Past Work page: separate route showing sold pieces. Linked
-    from footer "Browse" col.
-
-NAV CHANGES
-- Logo: Fraunces italic 1.4rem (editorial).
-- Links: Works · Postcards · About · FAQ. "Get in touch" clay
-  link removed from nav. Active state shown by underline.
-
-COPYWRITING
-- Hero subtitle replaced.
-- About preview rewritten (terse, with explicit TODOs).
-- Full About rewritten in 4 short paragraphs, each with TODO
-  for Sveta to fill in (studio location, years, school,
-  influences, exhibitions). Removed all clichés ("color is my
-  language", "between softness and depth", "moments of calm").
-
-ACCESSIBILITY
-- Skip link at top of page.
-- :focus-visible states on all interactive elements.
-- ARIA: nav has aria-label, hamburger has aria-expanded, modal
-  has role="dialog" + aria-modal + aria-labelledby, painting
-  cards have descriptive aria-label.
-- Painting cards are now <button>s (keyboard accessible by
-  default).
-- Modal: focus moves to close on open, focus trap with Shift+Tab,
-  returns focus on close, Esc closes, click-outside closes.
-- Category cards are role="link" with Enter/Space handlers.
-- Reduced-motion media query disables transitions and reveal
-  animation.
-- Skip-link visible on focus.
-
-SHEET INTEGRATION
-- sheetRowToPainting now reads optional fields:
-  year, surface, signed, framed, shippingfrom (col: "shippingFrom"
-  or "Shipping from"), certificate, widthin, heightin.
-- All new fields are optional — empty values mean the field is
-  not rendered in the modal / not used for the meta string.
-- Aspect ratio: derived from widthIn/heightIn if present,
-  otherwise parsed from the size string ("16 x 20 in"), default
-  4/5.
-
-================================================================
-ROUND 4 — BLOCKER CLEANUP, BUG FIXES, PERSONALITY
-================================================================
-
-BLOCKERS REMOVED (no [TODO] strings visible to visitors anywhere)
-B1. Introduced SITE_DATA at top of <script> — single source of
-    truth for studio info, exhibitions, testimonials, newsletter,
-    shipping country, og:image. Every render function consults
-    SITE_DATA and degrades gracefully:
-    - About preview / About full → renders only sentences for
-      which data exists. No [TODO: ...] markers.
-    - Exhibitions section → hidden entirely when array is empty
-      (no "Coming soon" placeholder).
-    - Testimonials section → hidden entirely when array is empty.
-    - Process section → renders studio image only if URL set;
-      otherwise text-only single-column.
-    - Footer studio location → omitted if no location.
-    - Footer Instagram link → omitted if no URL.
-B2. Fake testimonials (Maya R., Daniel K., Anna S.) deleted.
-    SITE_DATA.testimonials starts EMPTY. Section auto-hides.
-B3. Newsletter alert('Newsletter not yet connected') removed.
-    When SITE_DATA.newsletter.serviceUrl is null → no form is
-    rendered anywhere. When set, form posts directly to that
-    service URL (Buttondown/Mailchimp/etc compatible).
-B4. Removed duplicate newsletter section on home page.
-    Newsletter now appears ONLY in footer (and only when serviceUrl
-    is configured). renderNewsletterSection() replaced by
-    renderNewsletterFormHTML() consumed by footer.
-B5. Exhibitions section no longer renders "Coming soon" — when
-    the SITE_DATA.artist.exhibitions array is empty, the entire
-    section is omitted.
-
-TECHNICAL BUG FIXES
-T1. Gallery layout switched from CSS columns (which read top-
-    to-bottom by column, breaking Sveta's intended order) to
-    a CSS Grid masonry implementation that preserves left-to-
-    right reading order. JS sizes each card via grid-row span
-    computed from its rendered height + margin. Recomputes on
-    resize and after image load.
-T2. openModal() now sets inert + aria-hidden on <main>, removed
-    on close. Keyboard and AT users no longer reach the page
-    behind the modal.
-T3. --text-faint darkened from #8C8478 to #6B6258 (4.6:1 contrast
-    on bone, passes WCAG AA).
-T4. Postcards filter widened: matches medium 'watercolor' OR
-    'watercolour' OR a 'postcards' collection tag. Empty state
-    text is now informative ("Watercolor postcards drop
-    seasonally. New batch this spring."), no [TODO]. Also added
-    a watercolor placeholder to the fallback PAINTINGS array so
-    Postcards page isn't empty when the Sheet is unreachable.
-T5. paintingImage() takes an isHero flag: hero now uses
-    fetchpriority="high" instead of loading="lazy".
-T6. og:image meta tag removed from static HTML. JS injects
-    og:image + twitter:image dynamically only when
-    SITE_DATA.ogImage is set.
-T7. document.title updates on every showPage() call.
-T8. Collections page: collection-card title is <h2> instead of
-    <h3> (fixes heading skip from page <h1>). Also adds
-    visually-hidden <h2>All collections</h2> for screen readers.
-T9. .modal-close enlarged to 44×44px with rounded background
-    for adequate touch target.
-T10. <em>Colours</em> in hero / <em>Inquiries</em> in contact
-     replaced with <span class="italic"> — em is for emphasis,
-     not visual styling.
-T11. sheetRowToPainting: sold is now determined ONLY by the
-     'sold' column. featured is a separate flag. available =
-     !sold. Old confusing logic ("featured=no → sold=true") is
-     gone.
-T12. Hero pickup logic: featured → first available → first
-     painting overall.
-T13. All href="#" replaced with href="#paintings" / "#about" / etc
-     and onclick handlers explicitly call event.preventDefault().
-     Right-click "open in new tab" lands somewhere sensible.
-T14. closeModal() checks lastFocusedElement.isConnected before
-     calling .focus() — avoids the race where the hero card was
-     re-rendered while the modal was open.
-T15. Newsletter input has explicit <label class="visually-hidden">
-     for "Email address" plus matching aria-label.
-
-PERSONALITY (DESIGN WISHLIST)
-P1. CSS-counter editorial catalog numbers (№ 01, № 02…) sit in
-    the left margin of every painting card on wide screens, and
-    move to a small backdrop-blurred badge in the top-right
-    corner of the image on screens < 1200px.
-P2. Hand-drawn SVG strikethrough on sold prices (both card +
-    modal) replaces text-decoration:line-through. SVG is a
-    wavy path drawn over the price text, in --text-secondary.
-P3. Modal reacts to dominant painting color. applyAccentTint()
-    either reads p.dominantColor from the Sheet or samples the
-    image center via canvas (32×32, center 60% region) and
-    mixes 55/45 with bone for a tasteful tint. The tint is
-    applied as a top border on .modal. CORS failures (Drive)
-    silently fall back to default accent. Skipped under
-    prefers-reduced-motion.
-P4. Footer columns now 3fr / 1fr / 1fr / 2fr (asymmetric);
-    when newsletter is hidden, footer becomes 3fr / 1fr / 1fr.
-    Testimonials grid 5fr / 4fr / 6fr (only renders if data).
-    Hero gains a № 01 in the left margin (absolute on desktop,
-    inline above title on tablet/mobile).
-P5. Subtle SVG flourish under nav logo (38px wide quill-stroke
-    line in accent color at 55% opacity).
-P6. Custom cursor on .painting-card / .hero-image-wrap hover —
-    64px circle, paper background, Fraunces italic "View №NN"
-    inside. Skipped on touch devices and under
-    prefers-reduced-motion.
-
-COPY UPDATES
-C1. About preview rewritten as data-driven assembly. No [TODO].
-C2. About full rebuilt from conditional paragraphs.
-C3. Process section drops "[TODO: replace with studio photo]" —
-    when no photo, the section becomes text-only single-column.
-C4. FAQ shipping answer uses SITE_DATA.shipping.fromCountry
-    (renders generic "Origin depends on…" copy when null). FAQ
-    framing + payment-plan answers rewritten without dollar
-    placeholders.
-
-================================================================
-ROUND 6 — LAYOUT, ACCESSIBILITY, CURATION, COPY
-================================================================
-
-LAYOUT / VISUAL
-L1. Hero takes the shape of the painting itself. Fixed 75vh +
-    object-fit:contain (which left huge empty bands above and
-    below landscape works) replaced with aspect-ratio:
-    var(--hero-ratio). --hero-ratio is set pre-paint from
-    widthIn/heightIn in the Sheet (correct on first render),
-    refined post-onload only if natural dims diverge by >5%
-    (avoids CLS for the common case). object-fit reverted to
-    cover. max-height: 88vh clamps tall portraits; min-height:
-    380px keeps tiny images from collapsing.
-L2. Gallery card images switched from object-fit:cover to
-    contain. The aspect ratio already matches the painting, but
-    contain is the safer failsafe: if --ratio hasn't been set
-    yet (placeholder, pre-onload), the painting still shows
-    fully — no edge crop. Bone-coloured background fills any
-    surrounding strip.
-L3. Vertical gap restored to the gallery grid. Was gap:0
-    horizontal + per-card margin-bottom:3rem, which got
-    swallowed by the masonry span rounding and caused rows to
-    drift apart. Now: gap: 3rem 2.5rem (vertical 3rem,
-    horizontal 2.5rem), no per-card margin.
-L4. Removed the "grid-row: span 60" pre-masonry fallback (gave
-    every card a fat 480px placeholder before JS ran). Until
-    masonry-ready, grid-auto-rows is `auto` so cards naturally
-    take the height their --ratio asks for. masonry-ready then
-    switches to 8px rows so span-of-N maths work.
-L5. CLS minimised: --ratio (cards) and --hero-ratio (hero) are
-    set inline from widthIn/heightIn at render time. The img
-    onload only writes the ratio when natural dims differ from
-    the current container ratio by more than 5%. For Sheet rows
-    with accurate dimensions, the onload is a no-op.
-
-TECH / ACCESSIBILITY BUG FIXES
-B1. Hero is now a real <button> when there's a painting to
-    open. The old `onclick="${...||''}"` rendered an empty
-    onclick attribute when heroPiece was null, was not
-    keyboard-accessible, and had no role/aria-label. New
-    button.hero-image-wrap CSS strips default button chrome;
-    when no painting, we render a plain non-interactive div.
-B2. Custom-cursor mousemove handler throttled through
-    requestAnimationFrame. Single transform write per frame;
-    .visible toggles opacity only. CSS lost its transform on
-    .visible and the JS now owns position+scale entirely.
-B3. CSS counter for catalog numbers removed (it polluted
-    screen-reader output via ::before). Replaced with a real
-    <span class="card-number" aria-hidden="true"> inside each
-    card. SR users hear the title, not "Number 01 ...".
-B4. og:url corrected to https://www.sveta-colours.com/ (was
-    svetacolours.com without the hyphen). Added matching
-    <link rel="canonical">. Person JSON-LD url updated too.
-B5. Global catalog number per painting. assignCatalogNumbers()
-    stamps each painting's `catalogNumber` once on load (Sheet
-    index +1). The hero, the card-number span, and the custom
-    cursor "View №NN" all read from p.catalogNumber, so the
-    same painting reads the same № on /home, /works, /past,
-    and inside the cursor.
-
-CURATION
-C1. Featured grid algorithm: selectFeatured(paintings, count=8,
-    excludeHeroId). (1) Pin up to 4 paintings flagged featured,
-    excluding hero, excluding sold. (2) Fill from
-    available/!sold/has-image in Sheet order. (3) Last-resort
-    fill from any remaining available pieces. (4) Anti-cluster:
-    split by orientation (ratio>1 = landscape, ≤1 = portrait),
-    zip-merge starting with the larger bucket so we never get
-    three portraits or three landscapes in a row.
-C2. /works is now available-only — sold pieces moved to /past
-    (which sorts by year desc, then by Sheet order for years-
-    missing). /works adds a "See past work (N)" link when
-    there's any. Sold tag stays out of /works cards.
-C3. Hero pickup never picks a sold piece. New priority:
-    featured && available && !sold && image → available &&
-    !sold && image → available && !sold → first.
-C4. Sold cards drop the price entirely (art-critic note: a
-    struck-through "$500 Sold" reads as Shopify). Cards now
-    show "Sold" italic tag next to the title and no price.
-    The struck-through price is retained inside the modal,
-    where it informs.
-
-MODAL
-M1. Description renders IN FULL. truncateDescription() is a
-    safety guard only (DESC_MAX_CHARS = 400, word-boundary cut,
-    ellipsis when trimmed). The earlier "first 2 sentences OR
-    240 chars, whichever is shorter" rule was removed 2026-08-23:
-    it cut 20 of 21 live descriptions, always dropping the
-    closing sentence where the voice spec puts the hedge.
-M2. Meta table split: primary fields (Size, Medium, Year,
-    Signed) always visible; secondary fields (Framing, Ships
-    from, Authenticity) collapsed into a <details>Details</>
-    block. Keeps the primary scan tight.
-M3. Mobile modal image: replaced fixed min-height: 280px /
-    max-height: 50vh with aspect-ratio: var(--ratio) +
-    min-height: 240px / max-height: 70vh. Paintings get real
-    height on phones.
-M4. paintingMeta() no longer appends a trailing dot. Switched
-    separator from ". " to " · " for an editorial credit-line
-    feel ("Acrylic on canvas · 2024 · 16 × 20 in / 40.6 × 50.8
-    cm").
-
-COPY
-T1. Modal CTA note: "Typical reply within 24 hours · Worldwide
-    shipping with insurance · 14-day returns" → "Replies
-    within a day or two. Shipped from Canada, insured."
-T2. Sold message in modal: "This piece has found a home. Write
-    to commission something similar..." → "Sold. Write if
-    you'd like a similar commission."
-T3. Hero h1 dropped the <br>: "Sveta<br><span class=italic>
-    Colours</span>" → "Sveta <span class=italic>Colours</span>"
-    on one line, which reads cleaner at every viewport (the
-    clamp on font-size still keeps it on one line on phones).
-T4. Section-title "studio" dedup: process section retitled
-    from "The studio" to "On painting". "From the studio"
-    (About preview eyebrow) and "From collectors" (testimonials)
-    keep their meanings without colliding with Process.
-
-NICE TO HAVE
-N1. Hero credit line gains "${soldCount} paintings in private
-    collections" when soldCount ≥ 3. Quiet social proof.
-N2. Sticky mobile CTA bar (≤768px only) — fixed bottom, 56px
-    tall, "Write to studio →" mailto. Appears after scrolling
-    past ~60% of the viewport (i.e. past the hero); slides
-    in/out with a transform transition (disabled under
-    prefers-reduced-motion). Anchored as <a id="mobileCTA">
-    outside main so it never gets inerted by the modal.
-
-================================================================
-SVETA: TO MAKE THIS SITE PRODUCTION-READY
-================================================================
-Edit `SITE_DATA` at the top of <script> in this file. Each
-field has graceful degradation — when null/empty, the
-corresponding sentence / link / section is simply omitted.
-
-  artist.name             → already "Sveta"
-  artist.location         → "City, Country" (About + Footer)
-  artist.yearsPracticing  → number (About preview + About full)
-  artist.schooling        → "self-taught" / "BFA, X" (About full)
-  artist.influences       → "Lois Dodd, Vuillard, Doig" (About)
-  artist.exhibitions      → [{year,title,venue,city}, …]
-  artist.instagram        → full URL (footer link)
-  artist.studioPhotoUrl   → /path/to/photo.jpg (Process section)
-  testimonials            → [{quote,name,city,year}, …]
-  newsletter.serviceUrl   → Buttondown / Mailchimp form action
-  shipping.fromCountry    → "Canada" / "Germany" / …
-  ogImage                 → /og-image.jpg (1200×630)
-
-Optional Google Sheet columns also enrich the modal/meta:
-  year, surface, signed, framed, shippingFrom, certificate,
-  widthIn, heightIn, dominantColor (or color)
-================================================================
--->
 
 </body>
 </html>
