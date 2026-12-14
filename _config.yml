@@ -1,0 +1,20 @@
+# GitHub Pages serves this repo's root as www.sveta-colours.com. Everything listed
+# here stays in the repo but is NOT published. The site itself needs: index.html,
+# 404.html, CNAME, favicon.ico, icons/, images/, texts/, admin/ and
+# sites/sveta/site.json (read by /admin/). A new working file or folder must be
+# added below; scripts/build_site.py --check fails until it is.
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
+  - README.md
+  - docs
+  - functions
+  - inquiry
+  - scripts
+  - tools
+  - worker
+  - sites/README.md
+  - sites/olga
+  - sites/sveta/card-samples.md
+  - sites/sveta/greeting-card.json
+  - sites/sveta/theme.css

@@ -17,7 +17,8 @@ sites/<name>/site.css goes into a second slot after the shared <style>
                                   is still empty or the theme fails
                                   scripts/check_contrast.py (Cloudflare uses this)
   build_site.py --check           fail if the root block is not what
-                                  sites/sveta renders (run before committing)
+                                  sites/sveta renders, or if GitHub Pages would
+                                  publish a working file (run before committing)
 
 Options for local testing:
   --out DIR        output folder (default dist/)
@@ -25,7 +26,7 @@ Options for local testing:
 
 Standard library only, so the Cloudflare build image needs no installs.
 """
-import argparse, base64, html, json, re, shutil, sys
+import argparse, base64, html, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -168,6 +169,21 @@ def missing(cfg):
     return [k for k in REQUIRED if not s.get(k)]
 
 
+# What www.sveta-colours.com may serve; every other tracked file must be in
+# _config.yml's exclude list (GitHub Pages publishes the rest of the repo).
+PUBLIC = ('index.html', '404.html', 'CNAME', 'favicon.ico', '_config.yml', 'icons/', 'images/',
+          'texts/', 'admin/', f'sites/{ROOT_SITE}/site.json')
+
+
+def unlisted_files():
+    """Tracked files that GitHub Pages would publish but the site doesn't need."""
+    excluded = re.findall(r'^\s+-\s+(\S+)', (REPO / '_config.yml').read_text(), re.M)
+    files = subprocess.run(['git', 'ls-files'], cwd=REPO, capture_output=True, text=True, check=True).stdout.split('\n')
+    return [f for f in files if f and not f.startswith('.')          # Pages skips dotfiles
+            and not any(f == p or (p.endswith('/') and f.startswith(p)) for p in PUBLIC)
+            and not any(f == e or f.startswith(e + '/') for e in excluded)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('site', nargs='?')
@@ -186,6 +202,11 @@ def main():
         if want != shared:
             sys.exit(f'index.html block differs from sites/{ROOT_SITE}: run scripts/build_site.py {ROOT_SITE} --root')
         print(f'ok: index.html carries sites/{ROOT_SITE}')
+        extra = unlisted_files()
+        if extra:
+            sys.exit('these would be published on the site; add them to exclude in _config.yml '
+                     '(or to PUBLIC in this script): ' + ', '.join(extra))
+        print('ok: only site files are published')
         return
 
     if not args.site:
