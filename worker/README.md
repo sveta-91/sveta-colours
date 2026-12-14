@@ -56,6 +56,14 @@ Check what a preview bot sees with curl, not a browser (bots don't run JS):
 6. Check live: the curl checks, Facebook Sharing Debugger, a Telegram link preview,
    Search Console → submit `/sitemap.xml`.
 
+**The address without www** (2026-12-14, Sveta said yes): the four `A` records of
+`sveta-colours.com` are Proxied too, and the Redirect Rule "sveta-colours.com to www"
+sends every path to `https://www.sveta-colours.com` (301, query kept). Cloudflare's
+certificate covers both names and renews itself. GitHub's own certificate expires
+2026-12-31 and can't renew behind the proxy, so keep SSL/TLS on **Full**: with
+Full (strict) both addresses would fail after that date. Undo: the four records back
+to DNS only (only while GitHub's certificate is valid).
+
 **Rollback:** Cloudflare → sveta-colours.com → DNS → `www` → Proxy status off
-(DNS only), or delete the two Workers Routes; for Olga, delete `functions/` and push. The site then behaves exactly as before; GitHub
+(DNS only; not after 2026-12-31, see above), or delete the two Workers Routes; for Olga, delete `functions/` and push. The site then behaves exactly as before; GitHub
 Pages' `404.html` keeps `/paintings/<slug>` links working.
