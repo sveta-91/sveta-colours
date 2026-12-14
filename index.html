@@ -2295,14 +2295,19 @@ body.cursor-hide * { cursor: none !important; }
 /* "CAD" at a readable size */
 .card-price .price-code, .postcard-set-price .price-code { font-size: 0.75rem; letter-spacing: 0.04em; }
 
-/* Home only: three collections in one row (two columns again if there are four).
-   The Collections page has its own rail and is too narrow for three. */
+/* Collections, on the home page and on their own page: three in one row
+   (two columns again if there are four). */
 @media (min-width: 769px) {
-  .category-grid:not(.coll-main *):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 769px) and (max-width: 1279px) {
-  .category-grid:not(.coll-main *):has(> :nth-child(3):last-child) .category-card { gap: 1rem; padding: 1.25rem 1rem; min-height: 0; }
-  .category-grid:not(.coll-main *):has(> :nth-child(3):last-child) .cat-thumb { width: 88px; height: 110px; }
+  .category-grid:has(> :nth-child(3):last-child) .category-card { gap: 1rem; padding: 1.25rem 1rem; min-height: 0; }
+  .category-grid:has(> :nth-child(3):last-child) .cat-thumb { width: 88px; height: 110px; }
+}
+/* Narrow tablets: the Collections page has its own list on the left, so the space
+   beside it fits one collection per line. */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .coll-main .category-grid:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Phones: the "Write to me" bar in the site's ink blue, a little lower */
