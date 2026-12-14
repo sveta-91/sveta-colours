@@ -1,0 +1,45 @@
+/* Sveta Colours. Loaded after the shared styles. */
+
+/* A photo a little narrower than its canvas leaves a gap beside it: show the
+   page there, not a grey band. */
+.painting-card .card-image-inner,
+.painting-card .card-image img { background: transparent; }
+.pp-image-frame { display: flex; align-items: center; justify-content: center; }
+.pp-image-frame img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+
+/* Rows: pictures stand on one line and titles start on one line, whatever the
+   length of the caption. The picture area is as tall as a portrait canvas
+   (--card-w = the portrait card's flex-basis at each width). */
+.gallery-grid { --card-w: 280px; }
+@media (min-width: 1025px) and (max-width: 1599px) { .gallery-grid { --card-w: 240px; } }
+@media (min-width: 1800px) { .gallery-grid { --card-w: 330px; } }
+@media (min-width: 2300px) { .gallery-grid { --card-w: 400px; } }
+.coll-main .gallery-grid { --card-w: 240px; }
+@media (min-width: 601px) {
+  .gallery-grid:has(.painting-card:not([data-size="small"])) .card-image,
+  [aria-labelledby="works-small"] .card-image {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: calc(var(--card-w) * 1.25 + 0.9rem + 1px);
+  }
+  /* 11 × 14 canvases hang at 85% of the card */
+  [aria-labelledby="works-small"] .card-image { min-height: calc(var(--card-w) * 1.082 + 0.9rem + 1px); }
+  .gallery-grid:has(.painting-card:not([data-size="small"])) .card-info,
+  [aria-labelledby="works-small"] .card-info { margin-top: 0; }
+}
+
+/* "CAD" at a readable size */
+.card-price .price-code, .postcard-set-price .price-code { font-size: 0.75rem; letter-spacing: 0.04em; }
+
+/* Home: three collections in one row (two columns again if there are four) */
+@media (min-width: 769px) {
+  .category-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 769px) and (max-width: 1279px) {
+  .category-grid:has(> :nth-child(3):last-child) .category-card { gap: 1rem; padding: 1.25rem 1rem; min-height: 0; }
+  .category-grid:has(> :nth-child(3):last-child) .cat-thumb { width: 88px; height: 110px; }
+}
+
+/* Phones: the "Write to me" bar in the site's ink blue, a little lower */
+@media (max-width: 768px) {
+  .mobile-cta { background: var(--accent); height: 48px; }
+}

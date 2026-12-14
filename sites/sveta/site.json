@@ -110,6 +110,7 @@
       "mailSubject": "Hello from sveta-colours.com",
       "contactHeading": "<span class=\"italic\">Inquiries</span><br>&amp; studio visits",
       "contactNote": "Studio visits by appointment.",
+      "heroCta": "See the paintings",
       "footerBottom": "I ship paintings worldwide."
     },
     "languages": [
@@ -133,6 +134,7 @@
       "mailSubject": "Письмо с sveta-colours.com",
       "contactHeading": "Напишите мне<br>или приходите в мастерскую",
       "contactNote": "Визит в мастерскую по договорённости.",
+      "heroCta": "Смотреть картины",
       "footerBottom": "Отправляю картины по всему миру."
     },
     "collectionsRu": {

@@ -234,6 +234,7 @@ const SITE = {
     "mailSubject": "Hello from sveta-colours.com",
     "contactHeading": "<span class=\"italic\">Inquiries<\/span><br>&amp; studio visits",
     "contactNote": "Studio visits by appointment.",
+    "heroCta": "See the paintings",
     "footerBottom": "I ship paintings worldwide."
   },
   "languages": [
@@ -257,6 +258,7 @@ const SITE = {
     "mailSubject": "Письмо с sveta-colours.com",
     "contactHeading": "Напишите мне<br>или приходите в мастерскую",
     "contactNote": "Визит в мастерскую по договорённости.",
+    "heroCta": "Смотреть картины",
     "footerBottom": "Отправляю картины по всему миру."
   },
   "collectionsRu": {
@@ -597,6 +599,8 @@ section { padding: 6rem 2rem; }
 }
 /* Phone-only background of the first screen (see max-width: 768px). */
 .hero-collage { display: none; }
+/* Phones only: the way to the paintings from the first screen (SITE.strings.heroCta) */
+.hero-cta { display: none; }
 /* Two sentences, one line each when the column has room; they wrap only
    when it doesn't. */
 .hero-lede {
@@ -1969,6 +1973,15 @@ footer {
     background: var(--bg);
     opacity: 0.65;
   }
+  .hero-cta {
+    display: inline-block;
+    padding: 0.95rem 1.6rem;
+    background: var(--accent);
+    color: var(--paper);
+    font: 500 0.95rem/1 var(--font-body);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
   .hero.has-collage .hero-title { font-size: clamp(2.2rem, 10vw, 2.8rem); }
   .hero.has-collage .hero-lede,
   .hero.has-collage .hero-stat { color: var(--text); }
@@ -2247,6 +2260,53 @@ body.cursor-hide * { cursor: none !important; }
 }
 </style>
 <!-- SITE:CSS:BEGIN — sites/<site>/site.css: rules that override the shared styles -->
+<style id="site-css">
+/* Sveta Colours. Loaded after the shared styles. */
+
+/* A photo a little narrower than its canvas leaves a gap beside it: show the
+   page there, not a grey band. */
+.painting-card .card-image-inner,
+.painting-card .card-image img { background: transparent; }
+.pp-image-frame { display: flex; align-items: center; justify-content: center; }
+.pp-image-frame img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+
+/* Rows: pictures stand on one line and titles start on one line, whatever the
+   length of the caption. The picture area is as tall as a portrait canvas
+   (--card-w = the portrait card's flex-basis at each width). */
+.gallery-grid { --card-w: 280px; }
+@media (min-width: 1025px) and (max-width: 1599px) { .gallery-grid { --card-w: 240px; } }
+@media (min-width: 1800px) { .gallery-grid { --card-w: 330px; } }
+@media (min-width: 2300px) { .gallery-grid { --card-w: 400px; } }
+.coll-main .gallery-grid { --card-w: 240px; }
+@media (min-width: 601px) {
+  .gallery-grid:has(.painting-card:not([data-size="small"])) .card-image,
+  [aria-labelledby="works-small"] .card-image {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: calc(var(--card-w) * 1.25 + 0.9rem + 1px);
+  }
+  /* 11 × 14 canvases hang at 85% of the card */
+  [aria-labelledby="works-small"] .card-image { min-height: calc(var(--card-w) * 1.082 + 0.9rem + 1px); }
+  .gallery-grid:has(.painting-card:not([data-size="small"])) .card-info,
+  [aria-labelledby="works-small"] .card-info { margin-top: 0; }
+}
+
+/* "CAD" at a readable size */
+.card-price .price-code, .postcard-set-price .price-code { font-size: 0.75rem; letter-spacing: 0.04em; }
+
+/* Home: three collections in one row (two columns again if there are four) */
+@media (min-width: 769px) {
+  .category-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 769px) and (max-width: 1279px) {
+  .category-grid:has(> :nth-child(3):last-child) .category-card { gap: 1rem; padding: 1.25rem 1rem; min-height: 0; }
+  .category-grid:has(> :nth-child(3):last-child) .cat-thumb { width: 88px; height: 110px; }
+}
+
+/* Phones: the "Write to me" bar in the site's ink blue, a little lower */
+@media (max-width: 768px) {
+  .mobile-cta { background: var(--accent); height: 48px; }
+}
+</style>
 <!-- SITE:CSS:END -->
 </head>
 <body>
@@ -3832,6 +3892,7 @@ function renderHero() {
         ${textBlock('home', 'headline') ? `<h1 class="hero-title">${textLines(textBlock('home', 'headline'))}</h1>` : ''}
         ${textBlock('home', 'under headline') ? `<p class="hero-lede">${textBlock('home', 'under headline').split('\n').map(l => l.trim()).filter(Boolean).map(l => `<span>${escText(l)}</span>`).join(' ')}</p>` : ''}
         ${creditStat ? `<p class="hero-stat">${creditStat}</p>` : ''}
+        ${SITE.strings.heroCta ? `<a href="/#paintings" class="hero-cta" onclick="event.preventDefault(); showPage('paintings');">${SITE.strings.heroCta}</a>` : ''}
       </div>
       <figure class="hero-figure">
         ${heroBox}

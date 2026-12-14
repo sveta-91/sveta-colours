@@ -17,4 +17,5 @@ exclude:
   - sites/olga
   - sites/sveta/card-samples.md
   - sites/sveta/greeting-card.json
+  - sites/sveta/site.css
   - sites/sveta/theme.css
