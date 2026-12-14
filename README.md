@@ -23,7 +23,7 @@ images/                          — local fallbacks for site photos served from
   og-image.jpg                   — 1200×630 link-preview picture (og:image / twitter:image): Held Summer, Where the Forest Breathes, Autumn Light on --bg
 sites/                           — one folder per artist; build_site.py renders index.html's SITE block from it
   README.md                      — fields, commands, Cloudflare Pages setup for olgazai.com
-  sveta/                         — site.json (head + SITE object), theme.css (tokens) and site.css (card rows, phone bar, home collections); root index.html carries it; greeting-card.json + card-samples.md (greeting-card plugin profile)
+  sveta/                         — site.json (head + SITE object), theme.css (tokens) and site.css (card rows, phone bar, collections in a row, tablet menu); root index.html carries it; greeting-card.json + card-samples.md (greeting-card plugin profile)
   olga/                          — olgazai.com: site.json, theme.css, site.css (logo, watercolor mats), texts/ (placeholders + drafted FAQ terms; ru/ in Russian), images/ (hero-studio-phone.jpg: phone home backdrop; her portrait and studio photo are in her Drive), icons/ + favicon.ico ("ZAI" in Cormorant Garamond on madder), greeting-card.json + card-samples.md (greeting-card plugin profile, printed name "Olga Zai")
 inquiry/
   Code.gs                        — Apps Script backend for the inquiry form (deployed under sveta.colours; URL in site.json formEndpoint)

@@ -2310,6 +2310,25 @@ body.cursor-hide * { cursor: none !important; }
   .coll-main .category-grid:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Narrow tablets: the same menu as on phones. Eight links, the logo and EN · RU
+   do not fit in one line there. */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .hamburger { display: flex; order: 3; }
+  .lang-switch { order: 2; margin-left: auto; margin-right: 0.9rem; }
+  nav .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: var(--nav-menu-bg);
+    backdrop-filter: blur(14px);
+    flex-direction: column;
+    padding: 1.5rem 2rem;
+    gap: 1.1rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  nav .nav-links.open { display: flex; }
+}
+
 /* Phones: the "Write to me" bar in the site's ink blue, a little lower */
 @media (max-width: 768px) {
   .mobile-cta { background: var(--accent); height: 48px; }
