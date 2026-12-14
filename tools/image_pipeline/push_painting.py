@@ -65,8 +65,8 @@ sys.path.insert(0, str(SCRIPT_DIR.parent.parent / "scripts"))
 import site_config  # noqa: E402  (scripts/site_config.py)
 from fill_ru import RU_COLS, ru_source  # noqa: E402  (same folder)
 
-CARD_TAGS = ("greeting cards", "postcards")  # collection tag → Greeting Cards page
-CARD_DEFAULT_SIZE = "5x7 in"
+# Collection tag → its own page (Greeting Cards, Postcards) and default size.
+CARD_DEFAULT_SIZES = {"postcards": "4x6 in", "greeting cards": "5x7 in"}
 OAUTH_CLIENT_PATH = SCRIPT_DIR / "oauth-client.json"
 TOKEN_PATH = SCRIPT_DIR / "push-painting-token.json"
 
@@ -595,12 +595,13 @@ def main() -> int:
         if slug:
             print(f"slug:           {slug}")
 
-        # Greeting cards are 5x7 in unless told otherwise (site: CARD_DEFAULT_SIZE).
-        if not args.size and not existing.get("size", "").strip() and any(
-                c.split(":")[0].strip().lower() in CARD_TAGS
-                for c in (args.collection or existing.get("collection", "")).split(",")):
-            args.size = CARD_DEFAULT_SIZE
-            print(f"size:           {CARD_DEFAULT_SIZE} (greeting card default)")
+        # Greeting cards are 5x7 in, postcards 4x6 in, unless told otherwise (same rule on the site).
+        tags = {c.split(":")[0].strip().lower()
+                for c in (args.collection or existing.get("collection", "")).split(",")}
+        card_size = next((s for tag, s in CARD_DEFAULT_SIZES.items() if tag in tags), "")
+        if card_size and not args.size and not existing.get("size", "").strip():
+            args.size = card_size
+            print(f"size:           {card_size} (card default)")
         size_for_check = args.size or existing.get("size", "")
         if size_for_check and not args.size:
             print(f"canvas size:    {size_for_check} (from sheet row)")

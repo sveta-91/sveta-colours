@@ -81,6 +81,10 @@
       "Frost and Sun"
     ],
     "chapterBy": "size",
+    "postcardSets": [
+      { "name": "Toronto", "count": 4, "price": 20 },
+      { "name": "Vancouver", "count": 3, "price": 15 }
+    ],
     "portrait": {
       "src": "https://lh3.googleusercontent.com/d/1b-kjtmZ97SymW3DDZ7VI7XlgRNajyztm=w600",
       "fallback": "images/sveta-portrait.jpg",
@@ -133,7 +137,9 @@
       "Big City": "Большой город",
       "Flowers": "Цветы",
       "Forest": "Лес",
-      "Seasons": "Времена года"
+      "Seasons": "Времена года",
+      "Toronto": "Торонто",
+      "Vancouver": "Ванкувер"
     },
     "textDocsRu": {
       "home": "https://docs.google.com/document/d/e/2PACX-1vTf5f_r8q7Tv6tOju6yNQtrv82XU6gByWNk_KZNxvuQh8EJOl1lRecOif0wvB05HFVjOSfrkNpKQPrV/pub",
@@ -176,7 +182,7 @@
         "image": "",
         "description": "A small watercolor — drizzle on a windowpane, late afternoon light.",
         "collections": [
-          "Postcards"
+          "Greeting cards"
         ],
         "available": true,
         "featured": false,
@@ -228,7 +234,10 @@
       "Flowers",
       "Forest",
       "Seasons",
-      "Greeting cards"
+      "Greeting cards",
+      "Postcards",
+      "Toronto",
+      "Vancouver"
     ],
     "orderTestCollections": [
       "Forest",

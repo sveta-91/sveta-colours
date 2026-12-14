@@ -27,6 +27,9 @@ One folder per artist. `index.html` is shared code plus one generated block
   - `collectionOrder` (optional): collection names in the order the nav list and the
     Collections page show them, e.g. `["Watercolor", "Acrylic", "Flowers"]`. Names it
     leaves out follow, A to Z; empty or missing → all A to Z.
+  - `postcardSets` (optional): the set offer under each section of the Postcards page,
+    `[{"name": "Toronto", "count": 4, "price": 20}]`. Shown only while that section has
+    exactly `count` postcards; also sets the order of the sections.
   - Languages: `languages` (`["en", "ru"]` shows the EN·RU switch; English is the
     default; `["en"]` turns the switch off and the site stays English, ignoring
     `?lang=ru` and a remembered choice: olgazai.com since 2026-12-02; the Russian

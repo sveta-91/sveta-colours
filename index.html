@@ -197,6 +197,18 @@ const SITE = {
     "Frost and Sun"
   ],
   "chapterBy": "size",
+  "postcardSets": [
+    {
+      "name": "Toronto",
+      "count": 4,
+      "price": 20
+    },
+    {
+      "name": "Vancouver",
+      "count": 3,
+      "price": 15
+    }
+  ],
   "portrait": {
     "src": "https://lh3.googleusercontent.com/d/1b-kjtmZ97SymW3DDZ7VI7XlgRNajyztm=w600",
     "fallback": "images/sveta-portrait.jpg",
@@ -249,7 +261,9 @@ const SITE = {
     "Big City": "Большой город",
     "Flowers": "Цветы",
     "Forest": "Лес",
-    "Seasons": "Времена года"
+    "Seasons": "Времена года",
+    "Toronto": "Торонто",
+    "Vancouver": "Ванкувер"
   },
   "textDocsRu": {
     "home": "https://docs.google.com/document/d/e/2PACX-1vTf5f_r8q7Tv6tOju6yNQtrv82XU6gByWNk_KZNxvuQh8EJOl1lRecOif0wvB05HFVjOSfrkNpKQPrV/pub",
@@ -292,7 +306,7 @@ const SITE = {
       "image": "",
       "description": "A small watercolor — drizzle on a windowpane, late afternoon light.",
       "collections": [
-        "Postcards"
+        "Greeting cards"
       ],
       "available": true,
       "featured": false,
@@ -699,6 +713,9 @@ button.hero-image-wrap {
   padding-top: 0;
   border-top: none;
 }
+
+/* The set offer under a section of the Postcards page. */
+.postcard-set { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.4rem; margin-top: 2rem; font-family: var(--font-body); font-size: 1.05rem; color: var(--text); }
 
 /* 11×14 inset — a real-world-scale cue. The
    smaller painting size renders at 85% of the column width, centered, so
@@ -2250,6 +2267,7 @@ body.cursor-hide * { cursor: none !important; }
       <li class="nav-coll-li"><ul class="nav-colls" id="navCollections" aria-label="Collections" data-i18n-aria></ul></li>
       <li><a href="/#paintings" data-page="paintings" onclick="event.preventDefault(); showPage('paintings'); closeMenu();" data-i18n>All Paintings</a></li>
       <li><a href="/#cards" data-page="cards" onclick="event.preventDefault(); showPage('cards'); closeMenu();" data-i18n>Greeting Cards</a></li>
+      <li id="navPostcards" hidden><a href="/#postcards" data-page="postcards" onclick="event.preventDefault(); showPage('postcards'); closeMenu();" data-i18n>Postcards</a></li>
       <li><a href="/#about" data-page="about" onclick="event.preventDefault(); showPage('about'); closeMenu();" data-i18n>About</a></li>
       <li><a href="/#faq" data-page="faq" onclick="event.preventDefault(); showPage('faq'); closeMenu();" data-i18n>FAQ</a></li>
     </ul>
@@ -2349,6 +2367,10 @@ const I18N_RU = {
   'No paintings yet.': 'Картин пока нет.', 'Other works': 'Другие работы',
   'The latest from the studio.': 'Последние работы из мастерской.',
   'Greeting Cards': 'Открытки', 'Greeting cards': 'Открытки',
+  'Postcards': 'Почтовые открытки', 'Postcard': 'Почтовая открытка',
+  'Set of {0} postcards': 'Набор из {0} открыток', 'Set of {0} postcards: {1}': 'Набор из {0} открыток: {1}',
+  "Hello, I'd like the set of {0} postcards: {1}.": 'Здравствуйте! Мне нужен набор из {0} открыток: {1}.',
+  'More postcards': 'Ещё открытки',
   'Greeting card': 'Открытка', 'See the card (PDF)': 'Посмотреть открытку (PDF)',
   'About this card': 'Об открытке', 'Ask about this card': 'Спросить об открытке',
   'Greeting cards are coming soon.': 'Открытки скоро появятся.',
@@ -2431,7 +2453,7 @@ const SITE_DATA = SITE;
    FALLBACK DATA (the artist's own fallback list is SITE.fallbackPaintings)
    ======================================================== */
 let PAINTINGS = SITE.fallbackPaintings;
-let CARDS = [];  // greeting cards: split out of PAINTINGS on load (isCard)
+let CARDS = [];  // greeting cards and postcards: split out of PAINTINGS on load (isCard)
 
 /* ========================================================
    CONFIGURATION
@@ -2643,10 +2665,10 @@ function sheetRowToPainting(row, headers, index) {
   };
 
   const priceStr = get('price');
-  // Greeting cards are 5x7 in unless the row's `size` says otherwise.
-  const isCardRow = (get('collection') || '').split(',')
-    .some(c => CARD_TAGS.includes(c.replace(/:.*$/, '').trim().toLowerCase()));
-  const sizeCell = get('size') || (isCardRow ? CARD_DEFAULT_SIZE : '');
+  // Greeting cards are 5x7 in and postcards 4x6 in unless the row's `size` says otherwise.
+  const rowTags = (get('collection') || '').split(',').map(c => c.replace(/:.*$/, '').trim().toLowerCase());
+  const sizeCell = get('size') || (rowTags.includes(POSTCARD_TAG) ? POSTCARD_DEFAULT_SIZE
+    : rowTags.some(c => CARD_TAGS.includes(c)) ? CARD_DEFAULT_SIZE : '');
   // Sold determined ONLY by 'sold' column. Featured is a separate flag
   // (used for hero pickup / "recent" highlights), not for availability.
   const sold = yes(get('sold'));
@@ -2762,7 +2784,7 @@ async function loadFromSheet() {
   } catch (err) {
     console.warn('Could not load from Google Sheet:', err.message);
   }
-  // Greeting cards live on their own page only: out of All Paintings, Recent,
+  // Greeting cards and postcards live on their own pages only: out of All Paintings, Recent,
   // the hero, collection counts and the sold count.
   CARDS = PAINTINGS.filter(isCard);
   PAINTINGS = PAINTINGS.filter(p => !isCard(p));
@@ -2775,12 +2797,37 @@ async function loadFromSheet() {
   hydrateFromHash();
 }
 
-// Greeting cards are sheet rows tagged "Greeting cards" in `collection`
-// (older tag "Postcards" counts too). The tag is a page of its own, never a
-// collection button, and the page shows a note until the first card is in.
-const CARD_TAGS = ['greeting cards', 'postcards'];
+// Greeting cards and postcards are sheet rows tagged "Greeting cards" or
+// "Postcards" in `collection`. Each tag is a page of its own, never a
+// collection button. isCard() covers both (not a painting: out of the gallery,
+// no painting shipping line); isPostcard() only the second.
+// Greeting Cards shows a note until the first card is in; Postcards stays out
+// of the menu and the footer until the sheet has one.
+const POSTCARD_TAG = 'postcards';
+const CARD_TAGS = ['greeting cards', POSTCARD_TAG];
 const CARD_DEFAULT_SIZE = '5x7 in';
+const POSTCARD_DEFAULT_SIZE = '4x6 in';
 function isCard(p) { return (p.collections || []).some(c => CARD_TAGS.includes(c.toLowerCase())); }
+function isPostcard(p) { return (p.collections || []).some(c => c.toLowerCase() === POSTCARD_TAG); }
+function cardPage(p) { return isPostcard(p) ? 'postcards' : 'cards'; }
+function cardPageLabel(p) { return t(isPostcard(p) ? 'Postcards' : 'Greeting Cards'); }
+
+// The Postcards page's sections: a postcard's other tag ("Postcards,Toronto")
+// names its section. Sections follow SITE.postcardSets, then A to Z; inside one,
+// the same order rules as a collection. A section exists only while it has postcards.
+function postcardSection(p) { return (p.collections || []).find(c => !CARD_TAGS.includes(c.toLowerCase())) || ''; }
+function postcardItems(name) {
+  return CARDS.filter(p => isPostcard(p) && postcardSection(p) === name)
+    .map((p, i) => ({ p, i, o: orderIn(p, name) }))
+    .sort((a, b) => (a.o - b.o) || (a.i - b.i))
+    .map(x => x.p);
+}
+function postcardSections() {
+  const order = (SITE.postcardSets || []).map(s => s.name);
+  const rank = n => { const i = order.indexOf(n); return i < 0 ? order.length + (n ? 0 : 1) : i; };
+  return Array.from(new Set(CARDS.filter(isPostcard).map(postcardSection)))
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
 
 /* ========================================================
    HELPERS
@@ -2791,9 +2838,9 @@ let currentPage = 'home';
 /* ROUTING — every page has a hash URL so reload, share and Back work.
    home → no hash · paintings → #paintings (legacy #works accepted)
    collections → #collections · collection:<Name> → #collections/<slug>
-   about/faq/cards/past → #<page> (legacy #postcards → cards). #painting/<slug> stays the modal's.
+   about/faq/cards/postcards/past → #<page> (#postcards → cards while there are none). #painting/<slug> stays the modal's.
    Unknown hashes (#main skip link, etc.) are ignored, never routed home. */
-const SIMPLE_ROUTES = ['recent', 'paintings', 'collections', 'cards', 'about', 'faq', 'past'];
+const SIMPLE_ROUTES = ['recent', 'paintings', 'collections', 'cards', 'postcards', 'about', 'faq', 'past'];
 
 /* Painting links use the sheet's permanent `slug` column (#painting/noise-and-silence),
    not the row number: row numbers shift when rows are inserted or reordered,
@@ -2853,7 +2900,7 @@ function pageFromHash(hash) {
   const h = (hash || '').replace(/^#\/?/, '');
   if (h === '' || h === 'home') return 'home';
   if (h === 'works') return 'paintings';
-  if (h === 'postcards') return 'cards';
+  if (h === 'postcards' && !CARDS.some(isPostcard)) return 'cards';
   if (SIMPLE_ROUTES.includes(h)) return h;
   const m = h.match(/^collections\/(.+)$/);
   if (m) {
@@ -3016,7 +3063,7 @@ function mediumKind(p) { return /water/i.test((p && p.medium) || '') ? 'watercol
 
 function paintingImage(p, opts) {
   opts = opts || {};
-  const alt = RU
+  const alt = isPostcard(p) ? `${p.title}, ${t('Postcard').toLowerCase()}, ${SITE.artist.name}` : RU
     ? `«${p.title}», ${(mediumLabel(p) || 'картина').toLowerCase()}. Автор: ${SITE.artist.name}`
     : `${p.title} — original ${p.medium || 'painting'} painting by ${SITE.artist.name}`;
   if (p.image) {
@@ -3241,7 +3288,8 @@ function openModal(id, opts) {
   const collectionsHTML = (p.collections || []).length
     ? `<div class="modal-collections">${(p.collections || []).map(c =>
         CARD_TAGS.includes(c.toLowerCase())
-          ? `<button class="chip" type="button" onclick="closeModal(true);showPage('cards', { replace: true })">${t('Greeting cards')}</button>`
+          ? `<button class="chip" type="button" onclick="closeModal(true);showPage('${cardPage(p)}', { replace: true })">${t(isPostcard(p) ? 'Postcards' : 'Greeting cards')}</button>`
+          : isCard(p) ? ''
           : `<button class="chip" type="button" onclick="closeModal(true);showPage('collection:${encodeURIComponent(c)}', { replace: true })">${collLabel(c)}</button>`
       ).join('')}</div>`
     : '';
@@ -3256,7 +3304,7 @@ function openModal(id, opts) {
     <div class="modal-image" data-medium="${mediumKind(p)}" style="--ratio: ${modalRatio};">${pdfPicture(p, paintingImage(p, { crossOrigin: true, isModal: true }))}</div>
     <div class="modal-details">
       <h2 id="modalTitle">${p.title}</h2>
-      ${subMeta ? `<div class="modal-sub">${subMeta}</div>` : ''}
+      ${subMeta ? `<div class="modal-sub">${isPostcard(p) ? t('Postcard') + ' · ' : ''}${subMeta}</div>` : ''}
       ${truncatedDesc ? `<p class="description">${truncatedDesc}</p>` : ''}
       ${priceHTML}
       ${cardNote(p)}
@@ -3312,12 +3360,12 @@ function inquiryHTML(p, subjectText) {
   return `<button type="button" class="cta-link inquiry-toggle" aria-expanded="false" aria-controls="inquiryForm" onclick="openInquiry()">${t('Write to studio &rarr;')}</button>
     <form id="inquiryForm" class="inquiry-form" hidden onsubmit="return sendInquiry(event)">
       <input type="hidden" name="_subject" value="${safeSubject}">
-      <input type="hidden" name="painting" value="${(p.titleEn || p.title).replace(/"/g, '&quot;')}">
+      <input type="hidden" name="painting" value="${((p.titleEn || p.title) + (isPostcard(p) ? ' (postcard)' : '')).replace(/"/g, '&quot;')}">
       <input type="hidden" name="intent" value="${intent}">
       <label class="inquiry-hp" aria-hidden="true">${t('Leave empty')}<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
       <label>${t('Your name')}<input type="text" name="name" required autocomplete="name"></label>
       <label>${t('Email')}<input type="email" name="email" required autocomplete="email"></label>
-      <label>${t('Message')}<textarea name="message" rows="4" required>${RU ? `Здравствуйте! Меня интересует ${isCard(p) ? 'открытка' : 'картина'} «${p.title.replace(/</g, '&lt;')}».` : `Hello, I'm interested in "${p.title.replace(/</g, '&lt;')}".`}</textarea></label>
+      <label>${t('Message')}<textarea name="message" rows="4" required>${RU ? `Здравствуйте! Меня интересует ${isPostcard(p) ? 'почтовая открытка' : isCard(p) ? 'открытка' : 'картина'} «${p.title.replace(/</g, '&lt;')}».` : `Hello, I'm interested in ${isPostcard(p) ? 'the postcard ' : ''}"${p.title.replace(/</g, '&lt;')}".`}</textarea></label>
       <button type="submit" class="inquiry-send">${t('Send')}</button>
       <div class="inquiry-status" role="status" aria-live="polite"></div>
     </form>
@@ -3377,7 +3425,11 @@ async function sendInquiry(e) {
    Opened by the mobile bar and the footer's Contact link. Without a
    FORM_ENDPOINT it returns true, so the link's mailto still works. */
 let contactReturnFocus = null;
-function openContact(e) {
+// about: {subject, message}, for a button that asks for something in particular
+// (a set of postcards). Both are our own text, not the visitor's.
+function openContact(e, about) {
+  about = about || {};
+  const attr = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   if (!FORM_ENDPOINT) return mailTo(e, e && e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.subject : '');
   if (e) e.preventDefault();
   contactReturnFocus = document.activeElement;
@@ -3386,17 +3438,17 @@ function openContact(e) {
     <p class="contact-lede">${SITE.strings.contactLede}</p>
     <form class="inquiry-form" onsubmit="return sendInquiry(event)">
       <input type="hidden" name="intent" value="contact">
-      <input type="hidden" name="painting" value="">
+      <input type="hidden" name="painting" value="${attr(about.subject)}">
       <label class="inquiry-hp" aria-hidden="true">${t('Leave empty')}<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
       <label>${t('Your name')}<input type="text" name="name" required autocomplete="name"></label>
       <label>${t('Email')}<input type="email" name="email" required autocomplete="email"></label>
-      <label>${t('Message')}<textarea name="message" rows="5" required></textarea></label>
+      <label>${t('Message')}<textarea name="message" rows="5" required>${attr(about.message)}</textarea></label>
       <button type="submit" class="inquiry-send">${t('Send')}</button>
       <div class="inquiry-status" role="status" aria-live="polite"></div>
     </form>
     <div class="inquiry-alt">${t('or write directly:')}</div>
     <div class="inquiry-email">
-      ${emailLink()}
+      ${emailLink(about.subject)}
       <button type="button" class="inquiry-copy" onclick="copyStudioEmail(this)">${t('Copy email')}</button>
     </div>`;
   const form = document.querySelector('#contactBody form');
@@ -4053,8 +4105,44 @@ function renderRecent() {
   `;
 }
 
+// "Set of 4 postcards  $20 CAD  Write to me": only while the section holds
+// exactly the set's postcards, so the line never promises a missing one.
+function postcardSetHTML(name, items) {
+  const set = (SITE.postcardSets || []).find(s => s.name === name);
+  if (!set || items.length !== set.count || items.some(p => p.sold)) return '';
+  return `<div class="postcard-set">
+      <span>${t('Set of {0} postcards', set.count)}</span>
+      <span class="postcard-set-price">${CURRENCY}${set.price}<span class="price-code">${CURRENCY_CODE}</span></span>
+      <button type="button" class="contact-write" data-set="${name}" data-subject="Set of ${set.count} postcards: ${name}" onclick="askPostcardSet(event)">${t('Write to the studio &rarr;')}</button>
+    </div>`;
+}
+function askPostcardSet(e) {
+  const b = e.currentTarget;
+  const set = SITE.postcardSets.find(s => s.name === b.dataset.set);
+  return openContact(e, { subject: b.dataset.subject,
+    message: t("Hello, I'd like the set of {0} postcards: {1}.", set.count, collLabel(set.name)) });
+}
+
+function renderPostcards() {
+  return `
+    <div class="collection-header">
+      <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
+      <h1>${t('Postcards')}</h1>
+    </div>
+    ${postcardSections().map((name, i) => {
+      const items = postcardItems(name);
+      return `<section class="works-chapter"${name ? ` aria-labelledby="postcards-${i}"` : ''}><div class="section-inner">
+        ${name ? `<h2 id="postcards-${i}" class="hang-chapter">${collLabel(name)}</h2>` : ''}
+        <div class="gallery-grid" data-masonry>${items.map(cardHTML).join('')}</div>
+        ${postcardSetHTML(name, items)}
+      </div></section>`;
+    }).join('')}
+    ${renderContactSection()}
+  `;
+}
+
 function renderCards() {
-  const cards = CARDS;
+  const cards = CARDS.filter(p => !isPostcard(p));
   const emptyMsg = `<p style="text-align:center;color:var(--text-muted);font-family:var(--font-body);font-size:1.05rem;padding:2rem;">${t('Greeting cards are coming soon.')}</p>`;
   return `
     <div class="collection-header">
@@ -4285,6 +4373,7 @@ function pageTitleFor(page) {
   if (page === 'recent')      return `${t('Recent')} · ${SUFFIX}`;
   if (page === 'paintings')   return `${t('All Paintings')} · ${SUFFIX}`;
   if (page === 'cards')       return `${t('Greeting Cards')} · ${SUFFIX}`;
+  if (page === 'postcards')   return `${t('Postcards')} · ${SUFFIX}`;
   if (page === 'collections') return `${t('Collections')} · ${SUFFIX}`;
   if (page === 'about')       return `${t('About')} · ${SUFFIX}`;
   if (page === 'faq')         return `${t('FAQ')} · ${SUFFIX}`;
@@ -4311,6 +4400,11 @@ function paintingFirstCollection(p) {
 }
 
 function paintingNeighbours(p) {
+  if (isPostcard(p)) {   // previous / next and "more" stay among this section's postcards
+    const list = postcardItems(postcardSection(p)), i = list.indexOf(p);
+    const at = d => list.length < 2 ? null : list[(i + d + list.length) % list.length];
+    return { c: null, list, prev: at(-1), next: at(1) };
+  }
   const c = paintingFirstCollection(p);
   const list = c ? collectionItems(c) : PAINTINGS;
   const i = list.indexOf(p);
@@ -4386,7 +4480,7 @@ function renderPaintingPage(p) {
   if (p.year) rows.push(['Year', p.year]);
   if (p.signed) rows.push(['Signed', p.signed]);
   if (p.framed) rows.push(['Framing', p.framed]);
-  const colls = (p.collections || []).filter(c => !CARD_TAGS.includes(c.toLowerCase()));
+  const colls = card ? [] : (p.collections || []);
   if (colls.length) rows.push(['Collection', colls.map(c =>
     `<a href="/${hashForPage('collection:' + encodeURIComponent(c))}" onclick="event.preventDefault(); showPage('collection:${encodeURIComponent(c)}')">${collLabel(c)}</a>`).join(', ')]);
   const facts = `<dl class="pp-facts">${rows.map(([k, v]) => `<dt>${t(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
@@ -4402,7 +4496,7 @@ function renderPaintingPage(p) {
 
   const crumbColl = n.c ? ` <span aria-hidden="true">/</span> <a href="/${hashForPage('collection:' + encodeURIComponent(n.c))}" onclick="event.preventDefault(); showPage('collection:${encodeURIComponent(n.c)}')">${collLabel(n.c)}</a>` : '';
   const crumbs = `<div class="pp-crumbs" role="navigation" aria-label="${t('Breadcrumb')}">
-      ${card ? `<a href="/#cards" onclick="event.preventDefault(); showPage('cards')">${t('Greeting Cards')}</a>`
+      ${card ? `<a href="/#${cardPage(p)}" onclick="event.preventDefault(); showPage('${cardPage(p)}')">${cardPageLabel(p)}</a>`
              : `<a href="/#paintings" onclick="event.preventDefault(); showPage('paintings')">${t('All paintings')}</a>`}${crumbColl}
       <span aria-hidden="true">/</span> <span aria-current="page">${p.title}</span></div>`;
 
@@ -4412,7 +4506,7 @@ function renderPaintingPage(p) {
 
   const others = n.list.filter(x => x !== p).slice(0, 4);
   const more = others.length ? `<section class="pp-more">
-      <h2>${n.c ? t('More from {0}', collLabel(n.c)) : t('More paintings')}</h2>
+      <h2>${n.c ? t('More from {0}', collLabel(n.c)) : t(isPostcard(p) ? 'More postcards' : 'More paintings')}</h2>
       <div class="pp-more-row">${others.map(x => paintingPageLink(x, `
         <span class="pp-more-img" style="aspect-ratio:${aspectRatioFor(x)}">${paintingImage(x)}</span>
         <span class="t">${x.title}</span>
@@ -4425,7 +4519,7 @@ function renderPaintingPage(p) {
       <div class="pp-image" data-medium="${mediumKind(p)}"><div class="pp-image-frame" style="--ratio:${aspectRatioFor(p)}">${pdfPicture(p, paintingImage(p, { isModal: true }))}</div></div>
       <aside class="pp-panel">
         <h1>${p.title}</h1>
-        <div class="pp-sub">${t(card ? 'Greeting card' : 'Original painting')}${paintingMeta(p) ? ' · ' + paintingMeta(p) : ''}</div>
+        <div class="pp-sub">${t(isPostcard(p) ? 'Postcard' : card ? 'Greeting card' : 'Original painting')}${paintingMeta(p) ? ' · ' + paintingMeta(p) : ''}</div>
         ${price}
         ${cardNote(p)}
         ${pdfLink(p)}
@@ -4453,6 +4547,7 @@ function render() {
     case 'recent':      html = renderRecent(); break;
     case 'paintings':   html = renderPaintings(); break;
     case 'cards':       html = renderCards(); break;
+    case 'postcards':   html = renderPostcards(); break;
     case 'collections': html = renderCollections(); break;
     case 'about':       html = renderAbout(); break;
     case 'faq':         html = renderFAQ(); break;
@@ -4477,15 +4572,18 @@ function render() {
   // benefit from being injected after main)
   renderFooter();
 
+  document.getElementById('navPostcards').hidden = !CARDS.some(isPostcard);
+
   // Update active nav link
   document.querySelectorAll('nav .nav-links a').forEach(a => { a.classList.remove('active'); a.removeAttribute('aria-current'); });
   let navKey = '';
   if (currentPage === 'home') navKey = 'home';
   else if (currentPage === 'recent') navKey = 'recent';
-  else if (currentPage.startsWith('painting:') && isCard(paintingOfPage(currentPage) || {})) navKey = 'cards';
+  else if (currentPage.startsWith('painting:') && isCard(paintingOfPage(currentPage) || {})) navKey = cardPage(paintingOfPage(currentPage));
   else if (currentPage === 'paintings' || currentPage === 'past' || currentPage.startsWith('painting:')) navKey = 'paintings';
   else if (currentPage === 'collections' || currentPage.startsWith('collection:')) navKey = 'collections';
   else if (currentPage === 'cards') navKey = 'cards';
+  else if (currentPage === 'postcards') navKey = 'postcards';
   else if (currentPage === 'about') navKey = 'about';
   else if (currentPage === 'faq') navKey = 'faq';
   if (navKey) {
@@ -4575,6 +4673,7 @@ function renderFooter() {
             <li><a href="/#collections" onclick="event.preventDefault(); showPage('collections');">${t('Collections')}</a></li>
             <li><a href="/#paintings" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a></li>
             <li><a href="/#cards" onclick="event.preventDefault(); showPage('cards');">${t('Greeting cards')}</a></li>
+            ${CARDS.some(isPostcard) ? `<li><a href="/#postcards" onclick="event.preventDefault(); showPage('postcards');">${t('Postcards')}</a></li>` : ''}
             <li><a href="/#past" onclick="event.preventDefault(); showPage('past');">${t('Past Work')}</a></li>
           </ul>
         </div>

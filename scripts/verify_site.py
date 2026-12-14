@@ -99,14 +99,14 @@ PAGES: dict[str, str] = {
     "paintings":   ".hang-chapter, .gallery-grid",
     "recent":      ".gallery-grid, .collection-header",
     "cards":       ".collection-header, .gallery-grid",
+    "postcards":   ".collection-header, .gallery-grid",
     "collections": ".category-grid",
     "about":       ".about-full",
     "faq":         ".faq-list",
     "past":        ".gallery-grid--all-sold, .collection-header",
 }
 # The nav labels these pages by different words than showPage() uses.
-PAGE_ALIASES = {"works": "paintings", "pastwork": "past", "past-work": "past",
-                "postcards": "cards"}
+PAGE_ALIASES = {"works": "paintings", "pastwork": "past", "past-work": "past"}
 # collection:<Name> is also valid (render() -> renderCollectionDetail).
 COLLECTION_WAIT = ".collection-header, .gallery-grid"
 
@@ -643,7 +643,7 @@ def print_diff(before: dict, after: dict, args, out: Out) -> None:
 
 EPILOG = """\
 pages (showPage() names, from index.html render()):
-  home  paintings  postcards  collections  about  faq  past
+  home  paintings  cards  postcards  collections  about  faq  past
   collection:<Name>          e.g. --page 'collection:Autumn'
   aliases: works -> paintings, past-work -> past
 
@@ -682,7 +682,7 @@ examples:
 # --smoke: every page x language x width, one line each.
 # --------------------------------------------------------------------------
 
-SMOKE_PAGES = ("home", "recent", "paintings", "cards", "collections",
+SMOKE_PAGES = ("home", "recent", "paintings", "cards", "postcards", "collections",
                "collection:*", "about", "faq")
 # Which TEXTS_SOURCE key each page reads its long text from.
 SMOKE_TEXT_KEY = {"home": "home", "about": "about", "faq": "faq"}

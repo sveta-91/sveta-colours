@@ -354,7 +354,7 @@ and the painting modal; boot reads the hash before the first `render()`.
 | `paintings` | `#paintings` (legacy `#works` still resolves) |
 | `collections` | `#collections` |
 | `collection:<Name>` | `#collections/<slug>` (`Big City` → `big-city`) |
-| `about`, `faq`, `postcards`, `past` | `#<page>` |
+| `about`, `faq`, `cards`, `postcards`, `past` | `#<page>` (`#postcards` shows Greeting Cards while there are no postcards) |
 | painting page | `/paintings/<slug>` = page key `painting:<slug>` (since 2026-11-30, #6): the full page (option A, `docs/prototypes/painting-page/`). Arriving at that address (link, reload, old `#painting/<slug>` link, 404.html hop) always shows the full page; `?lang=` kept |
 | painting quick view | the same `/paintings/<slug>` address, pushed with `{paintingId}` state by a grid card, the home hero or "Commission similar". popstate opens the modal only for entries with that state; everything else is a page. "Open full page" in the modal replaces that entry with `{page}` |
 
@@ -395,8 +395,8 @@ Traps, each one hit while building it:
   renamed collection never 404s into a blank page.
 
 Primary nav (Sveta's order, 2026-11-08): Home · Recent · Collections (+ picture
-tabs) · All Paintings · About · FAQ. Postcards is off the nav; `#postcards`
-and `#past` stay reachable by URL and from the footer. Layout chosen 2026-11-08 from a 3-design
+tabs) · All Paintings · Greeting Cards · Postcards (only while the sheet has postcards,
+#20) · About · FAQ. `#past` stays reachable by URL and from the footer. Layout chosen 2026-11-08 from a 3-design
 canvas (option D: catalogue rail + picture tabs), and it must follow the
 prototype site-wide:
 
