@@ -207,7 +207,7 @@ others):
 | `--hero` | store_true → `hero=TRUE`. No flag: `''` for new, preserved for existing |
 | `--recent N` | string, positions `'1'`–`'6'`. `--recent ''` clears it |
 | `--slug ...` | link key for a **new** painting; default `slugify(title)` (`Before the Thaw` → `before-the-thaw`). An existing slug is never changed (flag ignored, says so). A slug taken by another row exits **before upload**: pick another with `--slug` |
-| `--pdf FILE` | a greeting card's **viewing** PDF (two picture pages, never the print file): make it with `card_view.py`; uploaded as `<title> (card).pdf`, replaced in place on a re-push, ID written to the `pdf` column (added if missing). Cards show their price without the paintings' shipping line |
+| `--pdf FILE` | a greeting card's **viewing** PDF (two picture pages, never the print file): make it with `card_view.py` (a 4x6 postcard: `postcard_view.py`, and pass `--collection 'Postcards,…'`, without it the title means the painting); uploaded as `<title> (card).pdf` or `<title> (postcard).pdf`, replaced in place on a re-push, ID written to the `pdf` column (added if missing). Cards show their price without the paintings' shipping line |
 | `--dry-run` | store_true; prints, mutates nothing |
 
 ### The three behaviors that matter

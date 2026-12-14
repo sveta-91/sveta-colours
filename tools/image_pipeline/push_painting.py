@@ -625,7 +625,7 @@ def main() -> int:
 
         pdf_id = ""
         if args.pdf:
-            pdf_id = upload_or_replace(drive, args.pdf, f"{args.title.strip()} (card).pdf", args.dry_run)
+            pdf_id = upload_or_replace(drive, args.pdf, f"{args.title.strip()} ({'postcard' if postcard else 'card'}).pdf", args.dry_run)
             print(f"pdf file id:    {pdf_id}")
 
         row_values = build_row(args, header, file_id, existing, orientation_auto, slug, pdf_id)
