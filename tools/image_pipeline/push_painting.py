@@ -148,8 +148,13 @@ def sanitize_cell(v) -> str:
     return str(v).replace("\r\n", "\n").strip()
 
 
-def drive_filename(title: str, ext: str) -> str:
-    return f"{title.strip() or 'untitled'}.{ext}"
+def is_postcard(collection: str | None) -> bool:
+    """A postcard usually has its painting's title, so title matching needs the kind too."""
+    return any(c.split(":")[0].strip().lower() == "postcards" for c in (collection or "").split(","))
+
+
+def drive_filename(title: str, ext: str, postcard: bool = False) -> str:
+    return f"{title.strip() or 'untitled'}{' (postcard)' if postcard else ''}.{ext}"
 
 
 def detect_orientation(image_path: Path) -> str:
@@ -368,8 +373,10 @@ def read_sheet(sheets):
     return header, rows
 
 
-def find_match(rows: list, title: str):
+def find_match(rows: list, title: str, postcard: bool = False):
     """Return (found_idx_0_based_in_rows, existing_dict_by_header_name).
+    A postcard matches only a postcard row, anything else only a row that isn't
+    one: "Downtown" the $6 postcard must never overwrite "Downtown" the painting.
     found_idx = -1 if no match. existing_dict empty if no match."""
     if len(rows) < 2:
         return -1, {}
@@ -381,6 +388,8 @@ def find_match(rows: list, title: str):
             row = rows[i]
             d = {h: (row[j] if j < len(row) else "")
                  for j, h in enumerate(header)}
+            if is_postcard(d.get("collection")) != postcard:
+                continue
             return i, d
     return -1, {}
 
@@ -502,7 +511,8 @@ def main() -> int:
     p.add_argument("--size", default=None)
     p.add_argument("--price", default=None)
     p.add_argument("--collection", default=None,
-                   help="Comma-separated list, e.g. 'Seasons,Flowers'.")
+                   help="Comma-separated list, e.g. 'Seasons,Flowers'. A postcard needs it on "
+                        "updates too ('Postcards,Toronto:1'): without it the title means the painting.")
     p.add_argument("--orientation", choices=["portrait", "landscape"], default=None,
                    help="If omitted: preserved for existing row, auto-detected for new.")
     p.add_argument("--sold", action="store_true",
@@ -549,7 +559,10 @@ def main() -> int:
     ext = args.image.suffix.lower().lstrip(".") or "jpeg"
     if ext == "jpg":
         ext = "jpeg"
-    name = drive_filename(args.title, ext)
+    postcard = is_postcard(args.collection)
+    name = drive_filename(args.title, ext, postcard)
+    if postcard and not args.slug:
+        args.slug = slugify(args.title) + "-postcard"
     orientation_auto = detect_orientation(args.image)
 
     drive, sheets = get_services()
@@ -568,7 +581,7 @@ def main() -> int:
         # different aspect than the canvas). Fall back to the row's `size`.
         header, rows = read_sheet(sheets)
         header = ensure_header(sheets, header, args.dry_run)
-        found_idx, existing = find_match(rows, args.title)
+        found_idx, existing = find_match(rows, args.title, postcard)
         if (args.title_ru or args.description_ru):
             missing = [c for c in RU_COLS if c not in header]
             if missing:

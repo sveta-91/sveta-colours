@@ -573,14 +573,16 @@ def check_description(label: str, desc: str, sheet_row: int) -> list[Finding]:
 
 
 def check_duplicates(records: Sequence[tuple[int, str, dict[str, str]]]) -> list[Finding]:
-    """ERROR: duplicate titles, case-insensitively (push_painting.py's match)."""
+    """ERROR: duplicate titles, case-insensitively (push_painting.py's match).
+    A postcard may share its painting's title: push_painting.py keeps the two apart."""
     seen: dict[str, int] = {}
     out: list[Finding] = []
     for sheet_row, label, d in records:
         title = d.get("title", "").strip()
         if not title:
             continue
-        key = title.lower()
+        tags = {c.split(":")[0].strip().lower() for c in d.get("collection", "").split(",")}
+        key = title.lower() + (" (postcard)" if "postcards" in tags else "")
         if key in seen:
             out.append(Finding(
                 "ERROR", "duplicate-title", label, "title",

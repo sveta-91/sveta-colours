@@ -843,9 +843,12 @@ async function loadAndApplyDefaults(){
   applyDefaultsFromRows(state._cachedRows);
 }
 
+// A postcard usually has its painting's title, so a title alone never matches across the two kinds.
+function isPostcardColl(v){ return collParse(v).some(c => c.name.toLowerCase() === 'postcards'); }
 function findRowByTitle(rows, title){
-  const t = normalizeTitle(title), ti = colIdx('title');
-  for (let i = 1; i < rows.length; i++) if (rows[i] && normalizeTitle(rows[i][ti] || '') === t) return i;
+  const t = normalizeTitle(title), ti = colIdx('title'), ci = colIdx('collection'), pc = isPostcardColl($('fCollection').value);
+  for (let i = 1; i < rows.length; i++)
+    if (rows[i] && normalizeTitle(rows[i][ti] || '') === t && isPostcardColl(ci >= 0 ? rows[i][ci] : '') === pc) return i;
   return -1;
 }
 
@@ -1100,7 +1103,7 @@ function checkSlug(rows, foundIdx, existing){
 
 async function uploadToDrive(token) {
   const { blob, ext } = await uploadPayload();
-  const meta = { name: `${$('fTitle').value.trim()}.${ext}`, parents: [DRIVE_FOLDER] };
+  const meta = { name: `${$('fTitle').value.trim()}${isPostcardColl($('fCollection').value) ? ' (postcard)' : ''}.${ext}`, parents: [DRIVE_FOLDER] };
   const form = new FormData();
   form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
   form.append('file', blob);
