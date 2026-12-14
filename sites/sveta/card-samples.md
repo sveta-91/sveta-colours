@@ -50,3 +50,17 @@ bottom left, so turn each painting until the signature reads normally. All 5×7,
 - `make_card.py cabin3.png --title "Cabin in the Night Forest" --medium "Original watercolour" --name cabin-proof`, no `--even`:
   an even margin would cut the last fir on the right. Margin 4 mm sides, 5.7 mm top/bottom.
 - Real detail is about 83 dpi (the script reports the enlarged pixels): fine on the website, a test copy first for print.
+
+## Toronto and Vancouver — 7 postcards 4×6 on the website (fronts approved 2026-12-14; not printed)
+
+Sources: the website pictures. A 4:5 painting on a 4×6 card: an even 4 mm margin costs 15–21 mm of the width, so the
+side to cut is chosen per painting. Sveta: «Downtown cut from the right, the streetcar should be in».
+
+| Postcard | Cut | Notes |
+|---|---|---|
+| Downtown | `--even right` | the signature went with the cut: its red strokes copied to the new corner |
+| Holding On In Winter | `crop=688:1024:104:0`, no `--even` | her own crop: lamp, tower and fir tree whole; 6.5 mm top/bottom; signature copied; 187 dpi, proof only |
+| Snowfall | `--even both` | 145 dpi, proof only |
+| Walking Home | `--even left` | signature at the right stays |
+| Vancouver, Sunset in Vancouver | `--even both` | 350 dpi |
+| Under Vancouver Sky | `--even both` | site watermark removed first by reversing the photo manager's drawing (white 30 %, outline 15 %) |
