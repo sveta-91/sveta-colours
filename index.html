@@ -3144,7 +3144,7 @@ function cardHTML(p) {
   const commissionHTML = p.sold
     ? `<button type="button" class="card-commission" onclick="event.stopPropagation(); event.preventDefault(); openModal(${p.id}, { pushHistory: true, focusInquiry: true });">${t('Commission similar &rarr;')}</button>`
     : '';
-  const meta = paintingMeta(p);
+  const meta = isCard(p) ? formatDimensions(p) : paintingMeta(p);   // cards: the size only, as in the pop-up
   // Mark cards by physical size so the 11×14 inset rule can shrink the
   // image to ~85% column width — a real-world scale cue without an S/M chip.
   const area = (p.widthIn && p.heightIn) ? p.widthIn * p.heightIn : null;
