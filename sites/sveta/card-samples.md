@@ -29,3 +29,15 @@ bottom left, so turn each painting until the signature reads normally. All 5×7,
 | Winter Window (horizontal) | `s3/page2.jpg --box 35:105:1542:2453 --rotate 90`, then `crop=iw-123:ih:0:0` | no `--even` | far wider than 5×7: even margin needed 18.7 mm of the curtain; Sveta chose «чуть меньше, 8-10 мм» → 9 mm off the right, margin 4 mm sides / 7.6 mm top-bottom |
 | Cardinal | no edges (painted on a white sheet, no paper edge on the scan): `crop=2180:2843:120:0,pad=2180:3127:0:284:white` | no `--even` | Sveta chose «bird larger and centred» over the sheet as scanned and over centred at sheet scale |
 | Winter Creek | `s3/page3.jpg --box 420:0:1962:2383` (spiral holes at the left), then `crop=iw:ih-103:0:103` | no `--even` | the scanner cut the top of the sheet; Sveta: use it as is (B, no rescan); 7.5 mm more off the top, half the cut an even margin needed; sides 6.75 mm |
+
+## Robin — postcard 4×6, mailable (approved 2026-12-14)
+
+- Source: the scans `scan (1).pdf` (same as the «Robin» card). `scan.py extract`, then
+  `scan.py edges s1/page1.jpg --box 123:98:1980:1360 --out robin.png`.
+- `make_postcard.py robin.png --profile sites/sveta/greeting-card.json --title "Robin" --medium "Original watercolour" --even top`
+- Result: 2-page PDF (front, back), 4×6 with 1/8″ bleed, even 4 mm margin after 3.8 mm of sky off the top (the
+  signature is at the bottom left), 323 dpi. The 4×6 shape needs a different cut than the 5×7 card, which took 6.7 mm
+  off the width.
+- Back = variant 3, which Sveta chose from five: title, medium, *by Sveta Mordkovich*, site and a 13 mm QR at the top
+  left; room for a message; 0.5 mm divider; stamp box; «To:» and 4 address lines. Canada Post's zones are clear:
+  nothing in the 100×35 mm stamp zone except the box, and the bottom 19 mm is empty.
