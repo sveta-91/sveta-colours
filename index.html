@@ -2267,8 +2267,9 @@ body.cursor-hide * { cursor: none !important; }
    page there, not a grey band. */
 .painting-card .card-image-inner,
 .painting-card .card-image img { background: transparent; }
-.pp-image-frame { display: flex; align-items: center; justify-content: center; }
-.pp-image-frame img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+/* Painting page: the shadow follows the photo, not the canvas-shaped box around
+   it. The photo keeps width/height 100%, so a small file still fills the box. */
+.pp-image-frame img { box-shadow: none; filter: drop-shadow(0 10px 15px rgba(20, 19, 15, .18)); }
 /* The pop-up too, where its picture box has the shape of the canvas */
 @media (max-width: 768px), (min-width: 1800px) { .modal-image { background: transparent; } }
 
