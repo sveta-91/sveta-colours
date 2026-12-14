@@ -41,3 +41,12 @@ bottom left, so turn each painting until the signature reads normally. All 5×7,
 - Back = variant 3, which Sveta chose from five: title, medium, *by Sveta Mordkovich*, site and a 13 mm QR at the top
   left; room for a message; 0.5 mm divider; stamp box; «To:» and 4 address lines. Canada Post's zones are clear:
   nothing in the 100×35 mm stamp zone except the box, and the bottom 19 mm is empty.
+
+## Cabin in the Night Forest — horizontal, from a phone photo (2026-12-14)
+
+- Source: a 665×1182 phone photo of the painted card; no scan or larger original exists. Straightened with ffmpeg
+  `perspective` (4× enlarged first), then 10 px off the top, 22 px off the bottom, 76 px off the left (the stub of a fir)
+  and 14 px off the right (ragged paper edge).
+- `make_card.py cabin3.png --title "Cabin in the Night Forest" --medium "Original watercolour" --name cabin-proof`, no `--even`:
+  an even margin would cut the last fir on the right. Margin 4 mm sides, 5.7 mm top/bottom.
+- Real detail is about 83 dpi (the script reports the enlarged pixels): fine on the website, a test copy first for print.

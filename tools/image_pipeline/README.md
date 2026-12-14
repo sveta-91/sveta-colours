@@ -8,6 +8,7 @@ watermark removal, and publishing to the portfolio (Drive + Paintings sheet).
 | File | Purpose |
 |---|---|
 | `push_painting.py` | One-shot CLI: upload one processed image to Drive + upsert its row in the Paintings sheet. OAuth as the user. The publishing step of the per-painting workflow below. |
+| `card_view.py` | A greeting card's website files from the card builder's `folded.png`: the front as JPEG and a two-page viewing PDF for `push_painting.py --pdf`. |
 | `fill_ru.py` | Fill the sheet's Russian columns (`title_ru`, `description_ru`, `ru_source`) from a slug-keyed JSON of translations. Dry run unless `--write`; fills only empty cells, never overwrites Russian already there. Same OAuth token as `push_painting.py`. |
 | `trim_borders.py` | Strip uniform light/white borders from an image. Built for Grok's 1024×1024 white padding but generic. |
 | `run_pipeline.py` | Batch pipeline: scan Drive inbox → straighten/crop/normalize → save to local `output/`. Service account auth. |

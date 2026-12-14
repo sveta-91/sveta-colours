@@ -207,7 +207,7 @@ others):
 | `--hero` | store_true → `hero=TRUE`. No flag: `''` for new, preserved for existing |
 | `--recent N` | string, positions `'1'`–`'6'`. `--recent ''` clears it |
 | `--slug ...` | link key for a **new** painting; default `slugify(title)` (`Before the Thaw` → `before-the-thaw`). An existing slug is never changed (flag ignored, says so). A slug taken by another row exits **before upload**: pick another with `--slug` |
-| `--pdf FILE` | a greeting card's **viewing** PDF (two picture pages, never the print file): uploaded as `<title> (card).pdf`, replaced in place on a re-push, ID written to the `pdf` column (added if missing). Cards show their price without the paintings' shipping line |
+| `--pdf FILE` | a greeting card's **viewing** PDF (two picture pages, never the print file): make it with `card_view.py`; uploaded as `<title> (card).pdf`, replaced in place on a re-push, ID written to the `pdf` column (added if missing). Cards show their price without the paintings' shipping line |
 | `--dry-run` | store_true; prints, mutates nothing |
 
 ### The three behaviors that matter
@@ -279,6 +279,10 @@ Each of these has cost real time.
   Get it from: the `orientation` column, the *cropped* image's dimensions, or
   by asking. Auto-detect in the CLI is safe only because it runs on the
   post-Grok crop.
+- **A replaced picture keeps its address, so browsers show the old one for up to 24 hours**
+  (`lh3` sends `max-age=86400`). On 2026-12-14 Sveta saw the old card photos after a correct
+  re-push. If it must show at once, give the picture a new Drive ID (copy the file, put the new
+  ID in `image`, trash the old file); otherwise tell her to expect the delay.
 - **Everything is `.jpeg`.** All portfolio files use that extension; the CLI
   normalizes `.jpg` → `.jpeg` so the by-name lookup finds prior uploads. Don't
   hand-write `.jpg` into the Drive name.
