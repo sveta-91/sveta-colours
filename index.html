@@ -217,6 +217,7 @@ const SITE = {
     "height": 572
   },
   "heroBackdrop": "images/hero-studio-phone.jpg",
+  "heroPrice": true,
   "strings": {
     "logoLabel": "Sveta Colours — home",
     "navNote": "Original paintings<br>Thornhill, Ontario",
@@ -235,6 +236,7 @@ const SITE = {
     "contactHeading": "<span class=\"italic\">Inquiries<\/span><br>&amp; studio visits",
     "contactNote": "Studio visits by appointment.",
     "heroCta": "See the paintings",
+    "heroPlace": "Original paintings &middot; Thornhill, Ontario",
     "footerBottom": "I ship paintings worldwide."
   },
   "languages": [
@@ -259,6 +261,7 @@ const SITE = {
     "contactHeading": "Напишите мне<br>или приходите в мастерскую",
     "contactNote": "Визит в мастерскую по договорённости.",
     "heroCta": "Смотреть картины",
+    "heroPlace": "Живопись Светы &middot; Торнхилл, Онтарио",
     "footerBottom": "Отправляю картины по всему миру."
   },
   "collectionsRu": {
@@ -601,6 +604,8 @@ section { padding: 6rem 2rem; }
 .hero-collage { display: none; }
 /* Phones only: the way to the paintings from the first screen (SITE.strings.heroCta) */
 .hero-cta { display: none; }
+/* Phones only: what this is and where (SITE.strings.heroPlace); on desktop the rail says it */
+.hero-place { display: none; }
 /* Two sentences, one line each when the column has room; they wrap only
    when it doesn't. */
 .hero-lede {
@@ -1973,6 +1978,7 @@ footer {
     background: var(--bg);
     opacity: 0.65;
   }
+  .hero-place { display: block; margin: 0; font-size: 0.9rem; letter-spacing: 0.02em; color: var(--text); }
   .hero-cta {
     display: inline-block;
     padding: 0.95rem 1.6rem;
@@ -2333,6 +2339,7 @@ body.cursor-hide * { cursor: none !important; }
 /* Phones: the "Write to me" bar in the site's ink blue, a little lower */
 @media (max-width: 768px) {
   .mobile-cta { background: var(--accent); height: 48px; }
+  .hero-credit .sep { margin: 0 0.1rem; }  /* title, size and price on one line */
 }
 </style>
 <!-- SITE:CSS:END -->
@@ -3881,7 +3888,8 @@ function renderHero() {
     ? [
         heroPiece.title,
         mediumLabel(heroPiece),
-        heroSize
+        heroSize,
+        SITE.heroPrice ? formatPriceText(heroPiece).replace(' ', '&nbsp;') : ''
       ].filter(Boolean).join(' <span class="sep">&middot;</span> ')
     : '';
   const creditStat = soldCount >= 3
@@ -3917,6 +3925,7 @@ function renderHero() {
       <div class="hero-text">
         ${collageHTML}
         ${SITE.portrait ? `<img class="hero-portrait" src="${rootURL(SITE.portrait.src)}" onerror="this.onerror=null; this.src='${rootURL(SITE.portrait.fallback)}'" alt="${SITE.portrait.alt}" width="${SITE.portrait.width}" height="${SITE.portrait.height}" fetchpriority="high">` : ''}
+        ${SITE.strings.heroPlace ? `<p class="hero-place">${SITE.strings.heroPlace}</p>` : ''}
         ${textBlock('home', 'headline') ? `<h1 class="hero-title">${textLines(textBlock('home', 'headline'))}</h1>` : ''}
         ${textBlock('home', 'under headline') ? `<p class="hero-lede">${textBlock('home', 'under headline').split('\n').map(l => l.trim()).filter(Boolean).map(l => `<span>${escText(l)}</span>`).join(' ')}</p>` : ''}
         ${creditStat ? `<p class="hero-stat">${creditStat}</p>` : ''}

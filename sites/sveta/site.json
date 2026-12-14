@@ -93,6 +93,7 @@
       "height": 572
     },
     "heroBackdrop": "images/hero-studio-phone.jpg",
+    "heroPrice": true,
     "strings": {
       "logoLabel": "Sveta Colours — home",
       "navNote": "Original paintings<br>Thornhill, Ontario",
@@ -111,6 +112,7 @@
       "contactHeading": "<span class=\"italic\">Inquiries</span><br>&amp; studio visits",
       "contactNote": "Studio visits by appointment.",
       "heroCta": "See the paintings",
+      "heroPlace": "Original paintings &middot; Thornhill, Ontario",
       "footerBottom": "I ship paintings worldwide."
     },
     "languages": [
@@ -135,6 +137,7 @@
       "contactHeading": "Напишите мне<br>или приходите в мастерскую",
       "contactNote": "Визит в мастерскую по договорённости.",
       "heroCta": "Смотреть картины",
+      "heroPlace": "Живопись Светы &middot; Торнхилл, Онтарио",
       "footerBottom": "Отправляю картины по всему миру."
     },
     "collectionsRu": {

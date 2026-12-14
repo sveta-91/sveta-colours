@@ -70,4 +70,5 @@
 /* Phones: the "Write to me" bar in the site's ink blue, a little lower */
 @media (max-width: 768px) {
   .mobile-cta { background: var(--accent); height: 48px; }
+  .hero-credit .sep { margin: 0 0.1rem; }  /* title, size and price on one line */
 }
