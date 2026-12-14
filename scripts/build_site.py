@@ -17,8 +17,10 @@ sites/<name>/site.css goes into a second slot after the shared <style>
                                   is still empty or the theme fails
                                   scripts/check_contrast.py (Cloudflare uses this)
   build_site.py --check           fail if the root block is not what
-                                  sites/sveta renders, or if GitHub Pages would
-                                  publish a working file (run before committing)
+                                  sites/sveta renders, if GitHub Pages would
+                                  publish a working file, or if the Worker's
+                                  sites.json is out of date (needs node; run
+                                  before committing)
 
 Options for local testing:
   --out DIR        output folder (default dist/)
@@ -207,6 +209,12 @@ def main():
             sys.exit('these would be published on the site; add them to exclude in _config.yml '
                      '(or to PUBLIC in this script): ' + ', '.join(extra))
         print('ok: only site files are published')
+        if not shutil.which('node'):
+            sys.exit('node not found: cannot check worker/src/sites.json')
+        r = subprocess.run(['node', str(REPO / 'worker' / 'gen-sites.mjs'), '--check'], capture_output=True, text=True)
+        if r.returncode:
+            sys.exit(r.stderr.strip())
+        print(r.stdout.strip())
         return
 
     if not args.site:
@@ -229,7 +237,6 @@ def main():
         cfg['site']['sheetCsvUrl'] = '/data/paintings.csv'
     if args.strict:
         # The theme must pass the contrast check before it can deploy.
-        import subprocess
         r = subprocess.run([sys.executable, str(REPO / 'scripts' / 'check_contrast.py'), '--site', args.site],
                            capture_output=True, text=True)
         if r.returncode:

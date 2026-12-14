@@ -12,7 +12,7 @@ list; nothing about paintings is in this code. Plan: `docs/painting-pages-plan.m
 | `src/core.js` | CSV parsing, head data, HTML rewriting, sitemap: shared by both sites |
 | `src/index.js` | the Worker for **www.sveta-colours.com** (GitHub Pages stays the origin) |
 | `../functions/` (repo root) | the same for **olgazai.com**, as Cloudflare Pages Functions (see below) |
-| `src/sites.json` | generated from `../sites/*/site.json` by `npm run sites`; committed |
+| `src/sites.json` | generated from `../sites/*/site.json` by `npm run sites`; committed; `scripts/build_site.py --check` fails when it is out of date |
 | `test/core.test.mjs` | unit tests (`npm test`) |
 
 ## Why two wrappers

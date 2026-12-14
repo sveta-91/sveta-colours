@@ -2,6 +2,8 @@
 // the Worker needs (host, sheet CSV, names, currency, fallback picture).
 // Run by `npm run dev` / before deploy; the output is committed so a deploy
 // never depends on a local build step having been run.
+// `--check` writes nothing and fails when the committed file is out of date
+// (scripts/build_site.py --check runs it).
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../sites/', import.meta.url);
@@ -26,5 +28,16 @@ for (const name of readdirSync(root)) {
     returns: cfg.site.returns || null,
   };
 }
-writeFileSync(new URL('./src/sites.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');
-console.log('src/sites.json:', Object.keys(out).join(', '));
+const target = new URL('./src/sites.json', import.meta.url);
+const text = JSON.stringify(out, null, 2) + '\n';
+if (process.argv.includes('--check')) {
+  if (readFileSync(target, 'utf8') !== text) {
+    console.error('worker/src/sites.json is out of date with sites/*/site.json: run `npm run sites` in worker/, '
+      + 'read its diff, and deploy the Worker after the commit');
+    process.exit(1);
+  }
+  console.log('ok: worker/src/sites.json matches sites/*/site.json');
+} else {
+  writeFileSync(target, text);
+  console.log('src/sites.json:', Object.keys(out).join(', '));
+}
