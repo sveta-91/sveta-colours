@@ -30,7 +30,7 @@ One folder per artist. `index.html` is shared code plus one generated block
   - Languages: `languages` (`["en", "ru"]` shows the EN·RU switch; English is the
     default; `["en"]` turns the switch off and the site stays English, ignoring
     `?lang=ru` and a remembered choice: olgazai.com since 2026-12-02; the Russian
-    settings below stay, so turning it back on is one line), `stringsRu` (Russian for each `strings` key), `collectionsRu`
+    settings below stay, so turning it back on is one line), `stringsRu` (Russian for each `strings` key), `uiStrings` / `uiStringsRu` (this site's own wording for a shared button, English / Russian, e.g. `"Write to studio": "Write to me"`), `collectionsRu`
     (collection name → Russian label; the English name stays the key and the URL),
     `textDocsRu` (published Russian Docs, optional), `artist.locationRu`. Paintings
     take Russian from the sheet's optional `title_ru`, `description_ru`, `medium_ru`

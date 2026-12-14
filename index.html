@@ -166,12 +166,12 @@ const SITE = {
     ],
     "transitDays": {
       "CA": [
-        7,
-        14
+        2,
+        10
       ],
       "US": [
-        7,
-        14
+        4,
+        7
       ]
     }
   },
@@ -316,6 +316,12 @@ const SITE = {
     "linear-gradient(160deg, #c4bcab, #a89f8c)",
     "linear-gradient(160deg, #d8d1c2, #c0b9a6)"
   ],
+  "uiStrings": {
+    "Write to studio": "Write to me",
+    "Write to studio &rarr;": "Write to me &rarr;",
+    "Write to the studio": "Write to me",
+    "Write to the studio &rarr;": "Write to me &rarr;"
+  },
   "uiStringsRu": {
     "About": "Обо мне",
     "FAQ": "Вопросы и ответы",
@@ -2370,7 +2376,7 @@ const I18N_RU = {
   'Original Paintings': 'оригинальные картины', 'Site footer': 'Подвал сайта',
 };
 function t(s, ...args) {
-  let out = (RU && ((SITE.uiStringsRu || {})[s] || I18N_RU[s])) || s;
+  let out = (RU ? (SITE.uiStringsRu || {})[s] || I18N_RU[s] : (SITE.uiStrings || {})[s]) || s;
   args.forEach((a, i) => { out = out.split('{' + i + '}').join(a); });
   return out;
 }

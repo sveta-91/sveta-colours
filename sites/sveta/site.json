@@ -59,7 +59,7 @@
       "fromCountry": "Canada",
       "rates": { "CA": 40, "US": 60, "other": 90 },
       "handlingDays": [0, 5],
-      "transitDays": { "CA": [7, 14], "US": [7, 14] }
+      "transitDays": { "CA": [2, 10], "US": [4, 7] }
     },
     "returns": { "days": 14, "returnShippingPaidBy": "buyer" },
     "contactEmail": "sveta.colours@gmail.com",
@@ -200,6 +200,12 @@
       "linear-gradient(160deg, #c4bcab, #a89f8c)",
       "linear-gradient(160deg, #d8d1c2, #c0b9a6)"
     ],
+    "uiStrings": {
+      "Write to studio": "Write to me",
+      "Write to studio &rarr;": "Write to me &rarr;",
+      "Write to the studio": "Write to me",
+      "Write to the studio &rarr;": "Write to me &rarr;"
+    },
     "uiStringsRu": {
       "About": "Обо мне",
       "FAQ": "Вопросы и ответы",
