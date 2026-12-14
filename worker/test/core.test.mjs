@@ -60,3 +60,16 @@ test('offer terms: shipping per country, return policy; none without rates; none
   assert.equal(headFor(sold, s2, null, 'en').ld[0].offers.shippingDetails, undefined);
   assert.equal(headFor(p, site, null, 'en').ld[0].offers.shippingDetails, undefined);
 });
+
+test('greeting card: a product with a price, no painting type, no painting shipping rates or returns', () => {
+  const s2 = { ...site, shipping: { rates: { CA: 40 } }, returns: { days: 14 } };
+  const [c, p] = paintingsFromCSV('title,price,sold,size,collection\nCardinal,8,no,,Greeting cards\nA,400,no,16x20 in,Forest\n');
+  const ld = headFor(c, s2, null, 'en').ld[0];
+  assert.equal(ld['@type'], 'Product');
+  assert.equal(ld.artform, undefined);
+  assert.equal(ld.offers.price, 8);
+  assert.equal(ld.offers.shippingDetails, undefined);
+  assert.equal(ld.offers.hasMerchantReturnPolicy, undefined);
+  assert.deepEqual(headFor(p, s2, null, 'en').ld[0]['@type'], ['Product', 'VisualArtwork']);
+  assert.ok(headFor(p, s2, null, 'en').ld[0].offers.shippingDetails);
+});

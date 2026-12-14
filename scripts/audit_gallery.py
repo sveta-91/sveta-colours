@@ -314,7 +314,7 @@ def find_phrases(text: str, phrases: Iterable[str]) -> list[str]:
 # --------------------------------------------------------------------------
 
 # Optional columns allowed after the 11 required ones, in any order.
-OPTIONAL_COLUMNS: tuple[str, ...] = ("cover", "order", "slug", "framing", "titleru", "descriptionru", "mediumru", "rusource")
+OPTIONAL_COLUMNS: tuple[str, ...] = ("cover", "order", "slug", "framing", "titleru", "descriptionru", "mediumru", "rusource", "pdf")
 
 # Greeting cards (collection tag) default to 5x7 in on the site (CARD_DEFAULT_SIZE).
 CARD_TAGS = ("greeting cards", "postcards")
@@ -815,6 +815,16 @@ def check_drive(records: Sequence[tuple[int, str, dict[str, str]]]) -> list[Find
     out: list[Finding] = []
     referenced: set[str] = set()
     for sheet_row, label, d in records:
+        pdf_id = d.get("pdf", "").strip()      # a greeting card's viewing PDF
+        if pdf_id:
+            referenced.add(pdf_id)
+            if pdf_id not in drive_files:
+                out.append(Finding(
+                    "ERROR", "drive-dead-pointer", label, "pdf",
+                    f"pdf ID {pdf_id} is not in the portfolio Drive folder "
+                    "(deleted, trashed, or moved): the PDF link is dead",
+                    sheet_row,
+                ))
         image_id = d.get("image", "").strip()
         if not image_id:
             continue

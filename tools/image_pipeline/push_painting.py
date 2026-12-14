@@ -7,6 +7,7 @@ Usage:
                           [--orientation portrait|landscape]
                           [--hero] [--sold] [--recent N] [--slug ...]
                           [--title-ru "..."] [--description-ru "..."]
+                          [--pdf card.pdf]
                           [--crop-from top|center|bottom|left|right]
                           [--dry-run]
 
@@ -89,6 +90,7 @@ MIME_BY_EXT = {
     ".webp": "image/webp",
     ".gif": "image/gif",
     ".heic": "image/heic",
+    ".pdf": "application/pdf",
 }
 
 
@@ -384,7 +386,8 @@ def find_match(rows: list, title: str):
 
 
 def build_row(args, header: list, file_id: str, existing: dict,
-              orientation_auto: str, slug: str = "") -> list:
+              orientation_auto: str, slug: str = "",
+              pdf_id: str = "") -> list:
     """Build a row list aligned to the sheet's actual header.
 
     Rule per column:
@@ -415,6 +418,8 @@ def build_row(args, header: list, file_id: str, existing: dict,
     out["recent"] = merge(args.recent, "recent")
     if slug:
         out["slug"] = slug
+    if pdf_id:
+        out["pdf"] = pdf_id
     # Russian: keep what the sheet has; fill only empty cells (see module doc).
     ru_filled = False
     for col, val in (("title_ru", args.title_ru), ("description_ru", args.description_ru)):
@@ -513,6 +518,10 @@ def main() -> int:
                    help="Russian title. Written only if the sheet's title_ru cell is empty.")
     p.add_argument("--description-ru", default=None,
                    help="Russian description. Written only if description_ru is empty.")
+    p.add_argument("--pdf", type=Path, default=None,
+                   help="A greeting card's viewing PDF (front + back, not print quality: "
+                        "anyone can download it). Uploaded as '<title> (card).pdf', replaced "
+                        "in place on a re-push; its ID goes to the `pdf` column, added if missing.")
     p.add_argument("--crop-from",
                    choices=["top", "center", "bottom", "left", "right"],
                    default="top",
@@ -532,6 +541,8 @@ def main() -> int:
         sys.exit(f"Image not found: {args.image}")
     if not args.title.strip():
         sys.exit("Title is required")
+    if args.pdf and not (args.pdf.is_file() and args.pdf.read_bytes()[:5] == b"%PDF-"):
+        sys.exit(f"Not a PDF file: {args.pdf}")
 
     # Match the folder's extension convention (all existing portfolio files
     # are `.jpeg`). Normalize jpg → jpeg so search-by-name finds prior uploads.
@@ -571,6 +582,14 @@ def main() -> int:
             for col in ("title_ru", "description_ru"):
                 if existing.get(col, "").strip():
                     print(f"{col}:{' ' * (14 - len(col))}kept (the sheet already has it)")
+        if args.pdf and "pdf" not in header:
+            header = header + ["pdf"]
+            if not args.dry_run:
+                sheets.spreadsheets().values().update(
+                    spreadsheetId=SHEET_ID, range=f"{SHEET_TAB}!A1",
+                    valueInputOption="RAW", body={"values": [header]},
+                ).execute()
+            print("columns added:  pdf")
         old_image_id = existing.get("image", "").strip()
         slug = resolve_slug(args, header, rows, found_idx, existing)
         if slug:
@@ -590,7 +609,12 @@ def main() -> int:
         file_id = upload_or_replace(drive, image_for_upload, name, args.dry_run)
         print(f"drive file id:  {file_id}")
 
-        row_values = build_row(args, header, file_id, existing, orientation_auto, slug)
+        pdf_id = ""
+        if args.pdf:
+            pdf_id = upload_or_replace(drive, args.pdf, f"{args.title.strip()} (card).pdf", args.dry_run)
+            print(f"pdf file id:    {pdf_id}")
+
+        row_values = build_row(args, header, file_id, existing, orientation_auto, slug, pdf_id)
         action = write_row(sheets, row_values, header, found_idx,
                            len(rows), args.dry_run)
         print(f"sheet:          {action}")

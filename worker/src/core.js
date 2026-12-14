@@ -55,6 +55,10 @@ export function paintingsFromCSV(text) {
   }).filter(Boolean);
 }
 
+// Greeting cards share the sheet with the paintings (same tags as index.html's CARD_TAGS).
+const CARD_TAGS = ['greeting cards', 'postcards'];
+const isCard = p => p.collections.some(c => CARD_TAGS.includes(c.toLowerCase()));
+
 export function driveImage(raw) {
   if (!raw) return '';
   const m = raw.match(/\/d\/([\w-]+)/) || raw.match(/id=([\w-]+)/) || raw.match(/^([\w-]{20,})$/);
@@ -111,6 +115,7 @@ export function offerTerms(site) {
 // Everything the <head> needs for one painting, in one language.
 export function headFor(p, site, url, lang) {
   const ru = lang === 'ru';
+  const card = isCard(p);
   const title = (ru && p.titleRu) || p.title;
   const desc = (ru && p.descriptionRu) || p.description || site.description;
   const medium = p.medium ? p.medium[0].toUpperCase() + p.medium.slice(1) : '';
@@ -123,12 +128,12 @@ export function headFor(p, site, url, lang) {
   const d = dims(p);
   const ld = {
     '@context': 'https://schema.org',
-    '@type': ['Product', 'VisualArtwork'],
+    '@type': card ? 'Product' : ['Product', 'VisualArtwork'],
     name: title,
     url: canonical,
     image,
     description: desc,
-    artform: 'Painting',
+    ...(card ? {} : { artform: 'Painting' }),
     ...(medium ? { artMedium: medium } : {}),
     ...(d ? { width: { '@type': 'QuantitativeValue', value: d.w, unitCode: 'INH' },
               height: { '@type': 'QuantitativeValue', value: d.h, unitCode: 'INH' } } : {}),
@@ -139,7 +144,7 @@ export function headFor(p, site, url, lang) {
       ...(p.price ? { price: p.price } : {}),
       availability: p.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
-      ...(!p.sold ? offerTerms(site) : {}),
+      ...(!p.sold && !card ? offerTerms(site) : {}),   // the site's rates and returns are for paintings
     } } : {}),
   };
   const crumbs = {

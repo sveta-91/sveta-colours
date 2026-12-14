@@ -41,6 +41,7 @@ table. See "Extending the site" at the end.
 | `recent` | Integer 1..N | Order in the "Recent" home strip; null = not featured |
 | `cover` | Collection name(s), comma-separated | This painting is the collection's button picture (rail tabs + Collections cards). Blank → first available in order |
 | `order` | `3` or `Forest:2,Seasons:5` | Position on collection pages; numbered first, ties and blanks newest first, i.e. bottom row of the sheet first (`collectionItems()`) |
+| `pdf` | Drive file ID or link (optional) | A greeting card's viewing PDF, front + back. The pop-up's picture and "See the card (PDF)" open it. Picture pages only and not print quality: anyone can download it, and a text layer would expose the email |
 | `collections` | Comma-separated tags | Drives `/collections/<slug>` chapters |
 
 **Why `hero` and `recent` are sheet-driven:** the artist controls curation

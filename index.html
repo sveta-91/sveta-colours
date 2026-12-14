@@ -2210,6 +2210,8 @@ body.cursor-hide * { cursor: none !important; }
 .pp-more-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pp-more-card .t { font-family: var(--font-brand); font-size: 1.02rem; }
 .pp-more-card .m { font-size: .82rem; color: var(--text-muted); }
+.card-pdf { display: inline-block; align-self: flex-start; margin: .5rem 0 1rem; font-size: .95rem; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.card-pdf-picture { display: contents; cursor: pointer; }
 .modal-fullpage { display: inline-block; margin-top: 1.4rem; font-size: .88rem; color: var(--text); }
 @media (max-width: 768px) {
   .pp { padding-top: 1rem; }
@@ -2344,6 +2346,8 @@ const I18N_RU = {
   'No paintings yet.': 'Картин пока нет.', 'Other works': 'Другие работы',
   'The latest from the studio.': 'Последние работы из мастерской.',
   'Greeting Cards': 'Открытки', 'Greeting cards': 'Открытки',
+  'Greeting card': 'Открытка', 'See the card (PDF)': 'Посмотреть открытку (PDF)',
+  'About this card': 'Об открытке', 'Ask about this card': 'Спросить об открытке',
   'Greeting cards are coming soon.': 'Открытки скоро появятся.',
   'Paintings grouped by mood, light, and atmosphere.': 'Картины, собранные по настроению, свету и атмосфере.',
   'All collections': 'Все коллекции', 'No collections defined yet.': 'Коллекций пока нет.',
@@ -2619,6 +2623,12 @@ function driveImageURL(raw) {
   return '';
 }
 
+// `pdf` column: a Drive file ID or link. Opens in Drive's own viewer.
+function drivePdfURL(raw) {
+  const m = (raw || '').match(/\/d\/([\w-]{20,})/) || (raw || '').match(/[?&]id=([\w-]{20,})/) || (raw || '').match(/^([\w-]{20,})$/);
+  return m ? `https://drive.google.com/file/d/${m[1]}/view` : '';
+}
+
 function sheetRowToPainting(row, headers, index) {
   const get = (name) => {
     const i = headers.findIndex(h => h.toLowerCase().replace(/[^a-z]/g,'') === name);
@@ -2700,6 +2710,7 @@ function sheetRowToPainting(row, headers, index) {
     sold: sold,
     size: sizeCell,
     image: driveImageURL(get('image')),
+    pdf: drivePdfURL(get('pdf')),     // optional: a greeting card's front and back
     description: (RU && get('descriptionru')) || get('description'),
     collections: collections,
     collOrder: collOrder,
@@ -3044,6 +3055,15 @@ function paintingImage(p, opts) {
   return `<div style="width:100%;height:100%;min-height:240px;background:${placeholderGradient(p.id)};display:flex;align-items:center;justify-content:center;" role="img" aria-label="${alt}"><span style="font-family:var(--font-body);font-size:1.1rem;color:rgba(20,19,15,0.22);text-align:center;padding:1rem;">${p.title}</span></div>`;
 }
 
+// The PDF of a greeting card (sheet column `pdf`): a text link, and the same
+// link around the picture. Both are empty when the row has no PDF.
+function pdfLink(p) {
+  return p.pdf ? `<a class="card-pdf" href="${p.pdf}" target="_blank" rel="noopener">${t('See the card (PDF)')} &rarr;</a>` : '';
+}
+function pdfPicture(p, img) {
+  return p.pdf ? `<a class="card-pdf-picture" href="${p.pdf}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img}</a>` : img;
+}
+
 function cardHTML(p) {
   const ratio = aspectRatioFor(p);
   // Sold cards fill the price slot with the word "Sold" so the card layout
@@ -3193,7 +3213,7 @@ function openModal(id, opts) {
   const priceHTML = p.sold
     ? `<div class="modal-price sold">${t('Sold')}</div>`
     : (p.price ? `<div class="modal-price">${CURRENCY}${p.price.toLocaleString()}<span class="price-code">${CURRENCY_CODE}</span></div>
-                  <div class="modal-shipping">${SHIPPING_NOTE}</div>` : '');
+                  ${isCard(p) ? '' : `<div class="modal-shipping">${SHIPPING_NOTE}</div>`}` : '');
 
   // Descriptions display in full; truncateDescription only guards against a
   // pathological sheet entry (> DESC_MAX_CHARS).
@@ -3224,12 +3244,13 @@ function openModal(id, opts) {
   // if CORS blocks (Google Drive sometimes does).
   document.getElementById('modalContent').innerHTML = `
     <button class="modal-close" onclick="closeModal()" aria-label="${t('Close')}">&times;</button>
-    <div class="modal-image" data-medium="${mediumKind(p)}" style="--ratio: ${modalRatio};">${paintingImage(p, { crossOrigin: true, isModal: true })}</div>
+    <div class="modal-image" data-medium="${mediumKind(p)}" style="--ratio: ${modalRatio};">${pdfPicture(p, paintingImage(p, { crossOrigin: true, isModal: true }))}</div>
     <div class="modal-details">
       <h2 id="modalTitle">${p.title}</h2>
       ${subMeta ? `<div class="modal-sub">${subMeta}</div>` : ''}
       ${truncatedDesc ? `<p class="description">${truncatedDesc}</p>` : ''}
       ${priceHTML}
+      ${pdfLink(p)}
       ${metaHTML}
       ${extraHTML}
       ${ctaHTML}
@@ -3286,7 +3307,7 @@ function inquiryHTML(p, subjectText) {
       <label class="inquiry-hp" aria-hidden="true">${t('Leave empty')}<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
       <label>${t('Your name')}<input type="text" name="name" required autocomplete="name"></label>
       <label>${t('Email')}<input type="email" name="email" required autocomplete="email"></label>
-      <label>${t('Message')}<textarea name="message" rows="4" required>${RU ? `Здравствуйте! Меня интересует картина «${p.title.replace(/</g, '&lt;')}».` : `Hello, I'm interested in "${p.title.replace(/</g, '&lt;')}".`}</textarea></label>
+      <label>${t('Message')}<textarea name="message" rows="4" required>${RU ? `Здравствуйте! Меня интересует ${isCard(p) ? 'открытка' : 'картина'} «${p.title.replace(/</g, '&lt;')}».` : `Hello, I'm interested in "${p.title.replace(/</g, '&lt;')}".`}</textarea></label>
       <button type="submit" class="inquiry-send">${t('Send')}</button>
       <div class="inquiry-status" role="status" aria-live="polite"></div>
     </form>
@@ -4334,9 +4355,10 @@ function paintingTabKey(e) {
 function renderPaintingPage(p) {
   if (!p) return renderPaintings();
   const n = paintingNeighbours(p);
+  const card = isCard(p);
   const subjectText = p.sold ? `Commission like "${p.titleEn || p.title}"` : `Inquiry about "${p.titleEn || p.title}"`;
   const safeSubject = subjectText.replace(/"/g, '&quot;');
-  const btnText = p.sold ? t('Commission similar') : t('Ask about this painting');
+  const btnText = p.sold ? t('Commission similar') : t(card ? 'Ask about this card' : 'Ask about this painting');
   const button = FORM_ENDPOINT
     ? `<button type="button" class="pp-btn" onclick="this.hidden = true; this.parentNode.querySelector('.pp-inquiry').classList.add('open'); openInquiry()">${btnText} &rarr;</button>`
     : `<button type="button" class="pp-btn" data-subject="${safeSubject}" onclick="return mailTo(event, this.dataset.subject)">${btnText} &rarr;</button>`;
@@ -4345,7 +4367,8 @@ function renderPaintingPage(p) {
     : (p.price ? `<div class="pp-price">${CURRENCY}${p.price.toLocaleString()}<span class="price-code">${CURRENCY_CODE}</span></div>` : '');
   // Under the button: only the site's shipping line, and only while it's for sale
   // (Sveta removed the drafted "one painting" / "painted in" lines, 2026-11-30).
-  const notes = p.sold ? [] : [SHIPPING_NOTE].filter(Boolean);
+  // The site's shipping line is for paintings, not for greeting cards.
+  const notes = p.sold || card ? [] : [SHIPPING_NOTE].filter(Boolean);
 
   const rows = [];
   const dims = formatDimensions(p); if (dims) rows.push(['Size', dims]);
@@ -4359,9 +4382,9 @@ function renderPaintingPage(p) {
   const facts = `<dl class="pp-facts">${rows.map(([k, v]) => `<dt>${t(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
 
   const tabs = [];
-  if (p.description) tabs.push(['about', t('About this painting'), `<p class="pp-desc">${truncateDescription(p.description)}</p>`]);
-  tabs.push(['details', t('Painting details'), facts]);
-  tabs.push(['shipping', t('Shipping & delivery'), `<p class="pp-desc">${SHIPPING_NOTE}</p>
+  if (p.description) tabs.push(['about', t(card ? 'About this card' : 'About this painting'), `<p class="pp-desc">${truncateDescription(p.description)}</p>`]);
+  tabs.push(['details', t(card ? 'Details' : 'Painting details'), facts]);
+  if (!card) tabs.push(['shipping', t('Shipping & delivery'), `<p class="pp-desc">${SHIPPING_NOTE}</p>
     <p class="pp-desc"><a href="/#faq" onclick="event.preventDefault(); showPage('faq')">${t('Shipping questions: see FAQ')} &rarr;</a></p>`]);
   const tabsHTML = `<div class="pp-tabs" role="tablist" aria-label="${t('Painting tabs')}" onkeydown="paintingTabKey(event)">${tabs.map(([k, label], i) =>
       `<button type="button" role="tab" id="pp-tab-${k}" aria-controls="pp-panel-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" onclick="switchPaintingTab(this)">${label}</button>`).join('')}</div>
@@ -4369,7 +4392,8 @@ function renderPaintingPage(p) {
 
   const crumbColl = n.c ? ` <span aria-hidden="true">/</span> <a href="/${hashForPage('collection:' + encodeURIComponent(n.c))}" onclick="event.preventDefault(); showPage('collection:${encodeURIComponent(n.c)}')">${collLabel(n.c)}</a>` : '';
   const crumbs = `<div class="pp-crumbs" role="navigation" aria-label="${t('Breadcrumb')}">
-      <a href="/#paintings" onclick="event.preventDefault(); showPage('paintings')">${t('All paintings')}</a>${crumbColl}
+      ${card ? `<a href="/#cards" onclick="event.preventDefault(); showPage('cards')">${t('Greeting Cards')}</a>`
+             : `<a href="/#paintings" onclick="event.preventDefault(); showPage('paintings')">${t('All paintings')}</a>`}${crumbColl}
       <span aria-hidden="true">/</span> <span aria-current="page">${p.title}</span></div>`;
 
   const prevNext = (n.prev && n.next) ? `<div class="pp-prevnext">
@@ -4388,11 +4412,12 @@ function renderPaintingPage(p) {
   return `<article class="pp">
     ${crumbs}
     <div class="pp-top">
-      <div class="pp-image" data-medium="${mediumKind(p)}"><div class="pp-image-frame" style="--ratio:${aspectRatioFor(p)}">${paintingImage(p, { isModal: true })}</div></div>
+      <div class="pp-image" data-medium="${mediumKind(p)}"><div class="pp-image-frame" style="--ratio:${aspectRatioFor(p)}">${pdfPicture(p, paintingImage(p, { isModal: true }))}</div></div>
       <aside class="pp-panel">
         <h1>${p.title}</h1>
-        <div class="pp-sub">${t('Original painting')}${paintingMeta(p) ? ' · ' + paintingMeta(p) : ''}</div>
+        <div class="pp-sub">${t(card ? 'Greeting card' : 'Original painting')}${paintingMeta(p) ? ' · ' + paintingMeta(p) : ''}</div>
         ${price}
+        ${pdfLink(p)}
         ${button}
         <div class="pp-inquiry">${FORM_ENDPOINT ? inquiryHTML(p, subjectText) : ''}</div>
         ${notes.length ? `<ul class="pp-notes">${notes.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
@@ -4446,6 +4471,7 @@ function render() {
   let navKey = '';
   if (currentPage === 'home') navKey = 'home';
   else if (currentPage === 'recent') navKey = 'recent';
+  else if (currentPage.startsWith('painting:') && isCard(paintingOfPage(currentPage) || {})) navKey = 'cards';
   else if (currentPage === 'paintings' || currentPage === 'past' || currentPage.startsWith('painting:')) navKey = 'paintings';
   else if (currentPage === 'collections' || currentPage.startsWith('collection:')) navKey = 'collections';
   else if (currentPage === 'cards') navKey = 'cards';
