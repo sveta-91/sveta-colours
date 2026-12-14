@@ -3299,7 +3299,8 @@ function openModal(id, opts) {
       ).join('')}</div>`
     : '';
 
-  const subMeta = paintingMeta(p);
+  // A card says what it is, not the medium: "Watercolor" beside $8 reads as an original.
+  const subMeta = isCard(p) ? [t(isPostcard(p) ? 'Postcard' : 'Greeting card'), dims].filter(Boolean).join(' · ') : paintingMeta(p);
   const modalRatio = aspectRatioFor(p);
 
   // Modal image needs crossorigin for canvas sampling. Will silently fall back
@@ -3309,7 +3310,7 @@ function openModal(id, opts) {
     <div class="modal-image" data-medium="${mediumKind(p)}" style="--ratio: ${modalRatio};">${pdfPicture(p, paintingImage(p, { crossOrigin: true, isModal: true }))}</div>
     <div class="modal-details">
       <h2 id="modalTitle">${p.title}</h2>
-      ${subMeta ? `<div class="modal-sub">${isPostcard(p) ? t('Postcard') + ' · ' : ''}${subMeta}</div>` : ''}
+      ${subMeta ? `<div class="modal-sub">${subMeta}</div>` : ''}
       ${truncatedDesc ? `<p class="description">${truncatedDesc}</p>` : ''}
       ${priceHTML}
       ${cardNote(p)}
