@@ -92,7 +92,7 @@
       "width": 604,
       "height": 572
     },
-    "heroBackdrop": "images/hero-studio-phone.jpg",
+    "heroPhone": { "slug": "sunset-in-vancouver", "position": "30% 0%" },
     "heroPrice": true,
     "strings": {
       "logoLabel": "Sveta Colours — home",
@@ -111,7 +111,6 @@
       "mailSubject": "Hello from sveta-colours.com",
       "contactHeading": "<span class=\"italic\">Inquiries</span><br>&amp; studio visits",
       "contactNote": "Studio visits by appointment.",
-      "heroCta": "See the paintings",
       "heroPlace": "Original paintings &middot; Thornhill, Ontario",
       "footerBottom": "I ship paintings worldwide."
     },
@@ -136,7 +135,6 @@
       "mailSubject": "Письмо с sveta-colours.com",
       "contactHeading": "Напишите мне<br>или приходите в мастерскую",
       "contactNote": "Визит в мастерскую по договорённости.",
-      "heroCta": "Смотреть картины",
       "heroPlace": "Живопись Светы &middot; Торнхилл, Онтарио",
       "footerBottom": "Отправляю картины по всему миру."
     },

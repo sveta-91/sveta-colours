@@ -27,8 +27,9 @@ One folder per artist. `index.html` is shared code plus one generated block
   - `collectionOrder` (optional): collection names in the order the nav list and the
     Collections page show them, e.g. `["Watercolor", "Acrylic", "Flowers"]`. Names it
     leaves out follow, A to Z; empty or missing → all A to Z.
-  - `strings.heroCta` / `stringsRu.heroCta` (optional): a button to All Paintings on the phone's
-    first screen, e.g. `"See the paintings"`; missing → no button.
+  - `heroPhone` (optional): the phone's first screen inside one painting, `{"slug": "sunset-in-vancouver",
+    "position": "30% 0%"}`: the painting's slug in the sheet and which part stays in view (CSS
+    object-position). Collection links go under it. Without it: `heroBackdrop`, or the plain home.
   - `strings.heroPlace` / `stringsRu.heroPlace` (optional): one line over the headline on phones
     (what this is and where); `heroPrice: true` (optional): the price in the home painting's caption.
   - `postcardSets` (optional): the set offer under each section of the Postcards page,
