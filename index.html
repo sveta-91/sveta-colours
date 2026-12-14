@@ -209,6 +209,7 @@ const SITE = {
     "logoLabel": "Sveta Colours — home",
     "navNote": "Original paintings<br>Thornhill, Ontario",
     "shippingNote": "Shipping: $40 in Canada, $60 to the USA, $90 elsewhere. Insured, from Canada.",
+    "cardNote": "Printed from my watercolour",
     "replyNote": "Replies within a day or two.",
     "replyWhen": "within a day or two",
     "contactLede": "A question, a commission, a studio visit. I usually answer within a day or two.",
@@ -230,6 +231,7 @@ const SITE = {
     "logoLabel": "Sveta Colours — на главную",
     "navNote": "Живопись Светы<br>Торнхилл, Онтарио",
     "shippingNote": "Доставка: по Канаде $40, в США $60, в другие страны $90. Отправляю из Канады со страховкой.",
+    "cardNote": "Напечатано с моей акварели",
     "replyNote": "Обычно отвечаю за день-два.",
     "replyWhen": "в течение дня-двух",
     "contactLede": "Хотите спросить о картине, обсудить заказ или заглянуть в мастерскую? Напишите мне. Обычно отвечаю за день-два.",
@@ -2210,6 +2212,7 @@ body.cursor-hide * { cursor: none !important; }
 .pp-more-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pp-more-card .t { font-family: var(--font-brand); font-size: 1.02rem; }
 .pp-more-card .m { font-size: .82rem; color: var(--text-muted); }
+.card-note { margin: .4rem 0; font-size: .95rem; color: var(--text); }
 .card-pdf { display: inline-block; align-self: flex-start; margin: .5rem 0 1rem; font-size: .95rem; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .card-pdf-picture { display: contents; cursor: pointer; }
 .modal-fullpage { display: inline-block; margin-top: 1.4rem; font-size: .88rem; color: var(--text); }
@@ -3060,6 +3063,12 @@ function paintingImage(p, opts) {
 function pdfLink(p) {
   return p.pdf ? `<a class="card-pdf" href="${p.pdf}" target="_blank" rel="noopener">${t('See the card (PDF)')} &rarr;</a>` : '';
 }
+// SITE.strings.cardNote: what a greeting card is printed from. Only for a
+// watercolour card, because the wording names the medium.
+function cardNote(p) {
+  const note = SITE.strings.cardNote;
+  return note && isCard(p) && /watercolou?r/i.test(p.medium) ? `<div class="card-note">${note}</div>` : '';
+}
 function pdfPicture(p, img) {
   return p.pdf ? `<a class="card-pdf-picture" href="${p.pdf}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img}</a>` : img;
 }
@@ -3250,6 +3259,7 @@ function openModal(id, opts) {
       ${subMeta ? `<div class="modal-sub">${subMeta}</div>` : ''}
       ${truncatedDesc ? `<p class="description">${truncatedDesc}</p>` : ''}
       ${priceHTML}
+      ${cardNote(p)}
       ${pdfLink(p)}
       ${metaHTML}
       ${extraHTML}
@@ -4417,6 +4427,7 @@ function renderPaintingPage(p) {
         <h1>${p.title}</h1>
         <div class="pp-sub">${t(card ? 'Greeting card' : 'Original painting')}${paintingMeta(p) ? ' · ' + paintingMeta(p) : ''}</div>
         ${price}
+        ${cardNote(p)}
         ${pdfLink(p)}
         ${button}
         <div class="pp-inquiry">${FORM_ENDPOINT ? inquiryHTML(p, subjectText) : ''}</div>
