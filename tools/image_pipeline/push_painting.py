@@ -11,9 +11,13 @@ Usage:
                           [--crop-from top|center|bottom|left|right]
                           [--dry-run]
 
-Mirrors the Drive folder + Paintings sheet conventions. Replaces an existing
-Drive file with the same name in-place (file ID stable), upserts the row by
-case-insensitive title.
+Mirrors the Drive folder + Paintings sheet conventions. Upserts the row by
+case-insensitive title plus kind: a painting, a greeting card and a postcard may
+share a title (see find_match).
+
+A changed picture gets a NEW Drive file, its ID goes to the sheet and the old file
+to the Trash: browsers keep a picture for 24 hours under its address, so replaced
+bytes would look old for a day. The same bytes again keep the ID.
 
 Schema (11 columns, as of 2026-06-09, plus `slug` in column L since 2026-11-11):
   title, medium, price, sold, size, image, description, collection,
@@ -46,6 +50,7 @@ at push-painting-token.json.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -148,13 +153,19 @@ def sanitize_cell(v) -> str:
     return str(v).replace("\r\n", "\n").strip()
 
 
-def is_postcard(collection: str | None) -> bool:
-    """A postcard usually has its painting's title, so title matching needs the kind too."""
-    return any(c.split(":")[0].strip().lower() == "postcards" for c in (collection or "").split(","))
+# Kind of a row, from its collection tags → the suffix of its Drive file and of its slug.
+KIND_SUFFIX = {"painting": "", "card": "card", "postcard": "postcard"}
 
 
-def drive_filename(title: str, ext: str, postcard: bool = False) -> str:
-    return f"{title.strip() or 'untitled'}{' (postcard)' if postcard else ''}.{ext}"
+def row_kind(collection: str | None) -> str:
+    """A card usually has its painting's title, so title matching needs the kind too."""
+    tags = {c.split(":")[0].strip().lower() for c in (collection or "").split(",")}
+    return "postcard" if "postcards" in tags else "card" if "greeting cards" in tags else "painting"
+
+
+def drive_filename(title: str, ext: str, kind: str = "painting") -> str:
+    suffix = KIND_SUFFIX[kind]
+    return f"{title.strip() or 'untitled'}{f' ({suffix})' if suffix else ''}.{ext}"
 
 
 def detect_orientation(image_path: Path) -> str:
@@ -317,6 +328,36 @@ def upload_or_replace(drive, image: Path, name: str, dry_run: bool) -> str:
     return file["id"]
 
 
+def upload_picture(drive, image: Path, name: str, old_id: str, used_ids: set,
+                   dry_run: bool) -> tuple[str, str]:
+    """(file ID, what happened). Same bytes keep the row's ID; changed bytes get a new
+    file, so the new picture shows at once (lh3 sends max-age=86400). `used_ids`: the
+    pictures of the other rows, whose files are never written to."""
+    if old_id:
+        try:
+            f = drive.files().get(fileId=old_id, fields="md5Checksum,trashed",
+                                  supportsAllDrives=True).execute()
+        except HttpError as e:
+            if e.resp.status != 404:
+                raise
+            f = {}
+        if not f.get("trashed") and f.get("md5Checksum") == hashlib.md5(image.read_bytes()).hexdigest():
+            return old_id, "unchanged"
+    else:
+        # A new row: reuse a file left by a push that stopped before the sheet was written.
+        left = find_existing_drive_file(drive, name)
+        if left and left not in used_ids:
+            return upload_or_replace(drive, image, name, dry_run), "new row, file was already in Drive"
+    what = "new picture address, old file to Trash" if old_id else "new"
+    if dry_run:
+        return "DRYRUN_NEW_ID", what
+    media = MediaFileUpload(str(image), resumable=False,
+                            mimetype=MIME_BY_EXT.get(image.suffix.lower(), "application/octet-stream"))
+    f = drive.files().create(body={"name": name, "parents": [DRIVE_FOLDER]}, media_body=media,
+                             fields="id", supportsAllDrives=True).execute()
+    return f["id"], what
+
+
 def col_letter(i: int) -> str:
     """0-based column index -> A1 letter(s): 0 -> A, 11 -> L, 26 -> AA."""
     s, i = "", i + 1
@@ -335,7 +376,7 @@ SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 def resolve_slug(args, header: list, rows: list, found_idx: int,
-                 existing: dict) -> str:
+                 existing: dict, kind: str = "painting") -> str:
     """The slug to write, '' when the sheet has no `slug` column.
 
     Written once, never changed: an existing row keeps its slug even if the
@@ -352,6 +393,10 @@ def resolve_slug(args, header: list, rows: list, found_idx: int,
     if not SLUG_RE.match(slug):
         sys.exit(f"slug {slug!r} must be lower-case letters, digits and single dashes. Pass --slug.")
     si = header.index("slug")
+    # A postcard always gets '-postcard'; a greeting card '-card' only when its painting has the plain slug.
+    if not args.slug and (kind == "postcard" or kind == "card" and any(
+            len(r) > si and r[si].strip() == slug for r in rows[1:])):
+        slug += f"-{KIND_SUFFIX[kind]}"
     for i in range(1, len(rows)):
         if i == found_idx:
             continue
@@ -373,24 +418,27 @@ def read_sheet(sheets):
     return header, rows
 
 
-def find_match(rows: list, title: str, postcard: bool = False):
+def find_match(rows: list, title: str, collection: str | None = None):
     """Return (found_idx_0_based_in_rows, existing_dict_by_header_name).
-    A postcard matches only a postcard row, anything else only a row that isn't
-    one: "Downtown" the $6 postcard must never overwrite "Downtown" the painting.
+    With a collection, only a row of the same kind matches: "Downtown" the card or
+    the postcard must never overwrite "Downtown" the painting. Without one, the title
+    means the painting, or the greeting card if no painting has it; never a postcard.
     found_idx = -1 if no match. existing_dict empty if no match."""
     if len(rows) < 2:
         return -1, {}
     header = rows[0]
     nt = normalize_title(title)
+    by_kind = {}
     for i in range(1, len(rows)):
         cell = rows[i][0] if rows[i] else ""
         if normalize_title(cell) == nt:
             row = rows[i]
             d = {h: (row[j] if j < len(row) else "")
                  for j, h in enumerate(header)}
-            if is_postcard(d.get("collection")) != postcard:
-                continue
-            return i, d
+            by_kind.setdefault(row_kind(d.get("collection")), (i, d))
+    for kind in ([row_kind(collection)] if collection is not None else ["painting", "card"]):
+        if kind in by_kind:
+            return by_kind[kind]
     return -1, {}
 
 
@@ -511,8 +559,9 @@ def main() -> int:
     p.add_argument("--size", default=None)
     p.add_argument("--price", default=None)
     p.add_argument("--collection", default=None,
-                   help="Comma-separated list, e.g. 'Seasons,Flowers'. A postcard needs it on "
-                        "updates too ('Postcards,Toronto:1'): without it the title means the painting.")
+                   help="Comma-separated list, e.g. 'Seasons,Flowers'. A card needs it on updates "
+                        "too ('Greeting cards', 'Postcards,Toronto:1'): without it the title "
+                        "means the painting, if there is one.")
     p.add_argument("--orientation", choices=["portrait", "landscape"], default=None,
                    help="If omitted: preserved for existing row, auto-detected for new.")
     p.add_argument("--sold", action="store_true",
@@ -559,16 +608,11 @@ def main() -> int:
     ext = args.image.suffix.lower().lstrip(".") or "jpeg"
     if ext == "jpg":
         ext = "jpeg"
-    postcard = is_postcard(args.collection)
-    name = drive_filename(args.title, ext, postcard)
-    if postcard and not args.slug:
-        args.slug = slugify(args.title) + "-postcard"
     orientation_auto = detect_orientation(args.image)
 
     drive, sheets = get_services()
     print(f"image:          {args.image}")
     print(f"title:          {args.title}")
-    print(f"drive filename: {name}")
     print(f"orientation:    auto={orientation_auto}"
           + (f" (explicit={args.orientation})" if args.orientation else ""))
     print(f"dry-run:        {args.dry_run}")
@@ -581,7 +625,11 @@ def main() -> int:
         # different aspect than the canvas). Fall back to the row's `size`.
         header, rows = read_sheet(sheets)
         header = ensure_header(sheets, header, args.dry_run)
-        found_idx, existing = find_match(rows, args.title, postcard)
+        found_idx, existing = find_match(rows, args.title, args.collection)
+        kind = row_kind(args.collection if args.collection is not None else existing.get("collection"))
+        name = drive_filename(args.title, ext, kind)
+        print(f"kind:           {kind}")
+        print(f"drive filename: {name}")
         if (args.title_ru or args.description_ru):
             missing = [c for c in RU_COLS if c not in header]
             if missing:
@@ -604,7 +652,7 @@ def main() -> int:
                 ).execute()
             print("columns added:  pdf")
         old_image_id = existing.get("image", "").strip()
-        slug = resolve_slug(args, header, rows, found_idx, existing)
+        slug = resolve_slug(args, header, rows, found_idx, existing, kind)
         if slug:
             print(f"slug:           {slug}")
 
@@ -620,12 +668,14 @@ def main() -> int:
             print(f"canvas size:    {size_for_check} (from sheet row)")
         image_for_upload = check_canvas_aspect(args.image, size_for_check,
                                               args.crop_from)
-        file_id = upload_or_replace(drive, image_for_upload, name, args.dry_run)
-        print(f"drive file id:  {file_id}")
+        ii = header.index("image")
+        used_ids = {r[ii].strip() for i, r in enumerate(rows) if i not in (0, found_idx) and len(r) > ii}
+        file_id, what = upload_picture(drive, image_for_upload, name, old_image_id, used_ids, args.dry_run)
+        print(f"drive file id:  {file_id} ({what})")
 
         pdf_id = ""
         if args.pdf:
-            pdf_id = upload_or_replace(drive, args.pdf, f"{args.title.strip()} ({'postcard' if postcard else 'card'}).pdf", args.dry_run)
+            pdf_id = upload_or_replace(drive, args.pdf, f"{args.title.strip()} ({'postcard' if kind == 'postcard' else 'card'}).pdf", args.dry_run)
             print(f"pdf file id:    {pdf_id}")
 
         row_values = build_row(args, header, file_id, existing, orientation_auto, slug, pdf_id)
@@ -633,7 +683,7 @@ def main() -> int:
                            len(rows), args.dry_run)
         print(f"sheet:          {action}")
 
-        if old_image_id and old_image_id != file_id and not args.dry_run:
+        if old_image_id and old_image_id != file_id and old_image_id not in used_ids and not args.dry_run:
             trash_drive_file(drive, old_image_id)
             print(f"orphan trashed: {old_image_id}")
     except HttpError as e:

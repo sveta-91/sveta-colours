@@ -212,10 +212,11 @@ others):
 
 ### The three behaviors that matter
 
-1. **In-place Drive byte replacement.** It searches the portfolio folder for
-   `<title>.jpeg`. Found → `files().update()` swaps the bytes and the **file ID
-   stays stable**, so the sheet's `image` pointer and any cached site URL keep
-   working. Not found → creates a new file.
+1. **A changed picture gets a new Drive ID** (since 2026-12-14). The new file's ID goes
+   to the sheet and the old file to the Trash, so the new picture shows as soon as
+   the published CSV catches up. The same bytes again keep the ID (`unchanged`). A PDF is still
+   replaced in place. Direct links to the old picture stop working when the Trash is
+   emptied; painting pages are not affected.
 2. **Preserve existing values on update.** For an existing row, any column not
    explicitly passed on the CLI keeps its current sheet value. This is why
    manual `hero` / `recent` / `orientation` edits survive a re-push — and why
@@ -238,6 +239,15 @@ the canvas aspect (gallery cards lock to canvas aspect on `/works`):
 
 **Auth:** OAuth as Sveta (Drive + Sheets). First run opens a browser; the
 refresh token is cached at `push-painting-token.json`, no browser afterwards.
+
+---
+
+### Several cards at once
+
+`push_cards.py --site sveta cards.json` takes a list of 5x7 greeting cards and 4x6 postcards, makes each
+picture and viewing PDF from the card builder's files, and dry-runs the whole set; `--publish` publishes it.
+`push_cards.py --example` prints a sample list, `--help` the fields. Show her the pictures from the printed
+files folder before `--publish`. Afterwards: `scripts/verify_site.py --site sveta --cards` (venv python).
 
 ---
 
@@ -279,10 +289,12 @@ Each of these has cost real time.
   Get it from: the `orientation` column, the *cropped* image's dimensions, or
   by asking. Auto-detect in the CLI is safe only because it runs on the
   post-Grok crop.
-- **A replaced picture keeps its address, so browsers show the old one for up to 24 hours**
-  (`lh3` sends `max-age=86400`). On 2026-12-14 Sveta saw the old card photos after a correct
-  re-push. If it must show at once, give the picture a new Drive ID (copy the file, put the new
-  ID in `image`, trash the old file); otherwise tell her to expect the delay.
+- **Never swap a picture's bytes under the same Drive ID**: browsers keep the old one for up to
+  24 hours (`lh3` sends `max-age=86400`). On 2026-12-14 Sveta saw the old card photos after a
+  correct re-push. `push_painting.py` gives a changed picture a new ID by itself.
+- **A card can have its painting's title.** `push_painting.py` matches title plus kind (painting,
+  greeting card, postcard), so pass `--collection` for a card, on updates too. The photo manager
+  keeps only postcards apart: don't use it for a greeting card that shares a painting's title.
 - **Everything is `.jpeg`.** All portfolio files use that extension; the CLI
   normalizes `.jpg` → `.jpeg` so the by-name lookup finds prior uploads. Don't
   hand-write `.jpg` into the Drive name.

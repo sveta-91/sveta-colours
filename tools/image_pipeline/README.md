@@ -8,6 +8,7 @@ watermark removal, and publishing to the portfolio (Drive + Paintings sheet).
 | File | Purpose |
 |---|---|
 | `push_painting.py` | One-shot CLI: upload one processed image to Drive + upsert its row in the Paintings sheet. OAuth as the user. The publishing step of the per-painting workflow below. |
+| `push_cards.py` | A set of greeting cards and postcards from one JSON list: makes the pictures and PDFs, dry-runs the set, publishes with `--publish`. |
 | `card_view.py` | A greeting card's website files from the card builder's `folded.png`: the front as JPEG and a two-page viewing PDF for `push_painting.py --pdf`. |
 | `postcard_view.py` | The same for a 4x6 postcard: the two-page viewing PDF from the postcard builder's `front.png` and `back.png`. |
 | `fill_ru.py` | Fill the sheet's Russian columns (`title_ru`, `description_ru`, `ru_source`) from a slug-keyed JSON of translations. Dry run unless `--write`; fills only empty cells, never overwrites Russian already there. Same OAuth token as `push_painting.py`. |
