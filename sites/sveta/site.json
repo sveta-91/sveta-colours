@@ -1,10 +1,10 @@
 {
   "head": {
     "title": "Sveta Colours — Original Paintings",
-    "description": "Original acrylic paintings by Sveta — landscapes, light, quiet places. One-of-a-kind works on canvas, shipped worldwide.",
+    "description": "Original acrylic paintings by Sveta: city streets in snow, woods, flowers on a windowsill. Thornhill, Ontario.",
     "author": "Sveta",
     "ogTitle": "Sveta Colours — Original Paintings",
-    "ogDescription": "Original acrylic paintings — landscapes, light, quiet places. One-of-a-kind works on canvas, shipped worldwide.",
+    "ogDescription": "Original acrylic paintings by Sveta: city streets in snow, woods, flowers on a windowsill. Thornhill, Ontario.",
     "url": "https://www.sveta-colours.com/",
     "siteName": "Sveta Colours",
     "ogImage": "https://www.sveta-colours.com/images/og-image.jpg",
@@ -12,7 +12,7 @@
     "ogImageHeight": 630,
     "ogImageAlt": "Three original acrylic paintings by Sveta",
     "twitterTitle": "Sveta Colours — Original Paintings",
-    "twitterDescription": "Original acrylic paintings — landscapes, light, quiet places.",
+    "twitterDescription": "Original acrylic paintings by Sveta: city streets in snow, woods, flowers on a windowsill. Thornhill, Ontario.",
     "fontsHref": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Marcellus&family=Forum&display=swap",
     "jsonLd": {
       "@context": "https://schema.org",
@@ -147,7 +147,7 @@
         "sold": false,
         "size": "16 x 20 in",
         "image": "",
-        "description": "A family stands as a point of warmth and color against towering high-rises and the cold air.",
+        "description": "A family stands as a point of warmth and colour against towering high-rises and the cold air.",
         "collections": [
           "Seasons",
           "City"

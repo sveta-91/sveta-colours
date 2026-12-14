@@ -268,3 +268,9 @@ things she'd still rather not have.
 - **She said:** «вопросы и ответы оставь как есть»
 - **She meant:** Keep the existing Russian FAQ in full, without the proposed revisions.
 - **Fix applied:** Removed the proposed FAQ rewrite from the review document and recorded that existing published wording and `texts/ru/faq.txt` must be retained.
+
+### 2026-12-14 — English site text review — `RULE-CHANGE`
+- **I wrote:** Proposed replacing “the painting itself decides what it wants to be”, “work out the light and atmosphere” and “signed on the verso” on the home page, the “quiet places” search/share description, and “color” → “colour” in painting descriptions.
+- **She said:** «да, внеси все три пункта»
+- **She meant:** Approved as shown. This replaces her 2026-11-16 decision to keep “the painting itself decides what it wants to be”.
+- **Fix applied:** Home Doc, `texts/home.txt`, `sites/sveta/site.json` and the sheet. Titles unchanged (“All Colors of Fall”).
