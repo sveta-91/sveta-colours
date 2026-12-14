@@ -896,6 +896,107 @@ def run_smoke(args, out: Out) -> int:
     return 6 if fails else 0
 
 
+# --------------------------------------------------------------------------
+# --cards: every greeting card and postcard, as a visitor sees it.
+# --------------------------------------------------------------------------
+
+CARDS_JS = r"""
+return CARDS.map(p => ({id: p.id, title: p.title, page: cardPage(p), sold: !!p.sold, price: p.price || 0, pdf: p.pdf || '',
+  note: isPostcard(p) ? (SITE.strings.postcardNote || '')
+        : /watercolou?r/i.test(p.medium) ? (SITE.strings.cardNote || '') : ''}));
+"""
+CARD_POPUP_JS = r"""
+const m = document.querySelector('.modal-overlay.open'); if (!m) return null;
+const q = s => m.querySelector(s), txt = e => e ? e.textContent.trim() : '';
+const im = q('.modal-image img');
+return {price: txt(q('.modal-price')), note: txt(q('.card-note')), shipping: !!q('.modal-shipping'),
+  pdf: q('a.card-pdf') ? q('a.card-pdf').href : '', picturePdf: q('a.card-pdf-picture') ? q('a.card-pdf-picture').href : '',
+  image: im ? im.naturalWidth : 0};
+"""
+
+
+def pdf_is_public(link: str) -> str:
+    """'' when the PDF behind a Drive link downloads without a login, else what went wrong."""
+    m = re.search(r"/d/([\w-]+)", link)
+    if not m:
+        return f"not a Drive link: {link}"
+    try:
+        with urllib.request.urlopen(
+                f"https://drive.google.com/uc?export=download&id={m.group(1)}", timeout=30) as r:
+            return "" if r.read(5) == b"%PDF-" else "does not open without a Google login"
+    except OSError as e:
+        return f"does not open: {e}"
+
+
+def run_cards(args, out: Out) -> int:
+    from selenium import webdriver
+
+    with open(os.path.join(SITES_DIR, args.site, "site.json"), encoding="utf-8") as fh:
+        langs = json.load(fh).get("site", {}).get("languages") or ["en"]
+    base = args.url.split("#")[0].split("?")[0]
+    opts = webdriver.ChromeOptions()
+    opts.add_argument("--headless=new")
+    opts.add_argument("--window-size=1440,1000")
+    driver = webdriver.Chrome(options=opts)
+    rows, pdfs = [], {}
+    try:
+        for lang in langs:
+            driver.get(f"{base}?lang={lang}")
+            end = time.time() + args.timeout
+            while time.time() < end and not driver.execute_script(BOOT_JS):
+                time.sleep(0.25)
+            for c in driver.execute_script(CARDS_JS):
+                driver.execute_script("showPage(arguments[0], {replace:true});", c["page"])
+                time.sleep(0.3)
+                bad, warn = [], []
+                if not driver.execute_script(
+                        "return [...document.querySelectorAll('.painting-card')]"
+                        ".some(e => e.textContent.includes(arguments[0]));", c["title"]):
+                    bad.append(f"not on the {c['page']} page")
+                driver.execute_script("openModal(arguments[0]);", c["id"])
+                end = time.time() + args.timeout
+                while True:
+                    v = driver.execute_script(CARD_POPUP_JS)
+                    if v and v["image"] or time.time() > end:
+                        break
+                    time.sleep(0.25)
+                driver.execute_script("closeModal(true);")
+                if not v:
+                    bad.append("the pop-up did not open")
+                else:
+                    if not v["image"]:
+                        bad.append("picture did not load")
+                    if not c["sold"] and not c["price"]:
+                        bad.append("no price in the sheet")
+                    elif not c["sold"] and f"{c['price']:,}" not in v["price"]:
+                        bad.append(f"price shown {v['price']!r}, the sheet says {c['price']}")
+                    if v["shipping"]:
+                        bad.append("shows the paintings' shipping line")
+                    if v["note"] != c["note"]:
+                        bad.append(f"note {v['note']!r}, expected {c['note']!r}")
+                    if not c["pdf"]:
+                        warn.append("no PDF in the sheet")
+                    elif v["pdf"] != c["pdf"] or v["picturePdf"] != c["pdf"]:
+                        bad.append("the PDF link or the picture does not open the sheet's PDF")
+                    else:
+                        if c["pdf"] not in pdfs:
+                            pdfs[c["pdf"]] = pdf_is_public(c["pdf"])
+                        if pdfs[c["pdf"]]:
+                            bad.append("PDF " + pdfs[c["pdf"]])
+                rows.append({"lang": lang, "title": c["title"], "page": c["page"], "fail": bad, "warn": warn})
+                out.say(f"{'FAIL' if bad else 'ok':<4} {lang} {c['page']:<9} {c['title'][:32]:<32} "
+                        f"{v['price'] if v else '-'}" + (f"  <- {'; '.join(bad)}" if bad else "")
+                        + (f"  ({'; '.join(warn)})" if warn else ""))
+    finally:
+        driver.quit()
+    fails = sum(1 for r in rows if r["fail"])
+    out.say(f"\n{len(rows)} card views, {fails} failed" if rows else "no cards on this site")
+    if args.as_json:
+        json.dump(rows, sys.stdout, indent=2, default=str)
+        sys.stdout.write("\n")
+    return 6 if fails else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="verify_site.py",
@@ -977,6 +1078,11 @@ def build_parser() -> argparse.ArgumentParser:
                         "--caps-allow). One line per page; exit 6 "
                         "on any failure. Always headless. Works with --url "
                         "(localhost, *.pages.dev, live) and --screenshot NAME")
+    p.add_argument("--cards", action="store_true",
+                   help="check every greeting card and postcard in each language: on its "
+                        "page, pop-up picture, price, \"Printed from\" note, no painting "
+                        "shipping line, and that its PDF opens without a Google login. "
+                        "Run after publishing cards; exit 6 on any failure")
     p.add_argument("--smoke-widths", default="1440,390", metavar="W,W",
                    help="window widths for --smoke (default 1440,390)")
     p.add_argument("--headless", action="store_true",
@@ -1023,12 +1129,13 @@ def main(argv=None) -> int:
         )
         return 2
 
-    if args.smoke:
+    if args.smoke or args.cards:
         if args.wait_for_local and not wait_for_local(args.url, args.deploy_timeout, out, site_local_index(args.site)):
             return 4
         if args.wait_for_text and not wait_for_text(args.url, args.wait_for_text, args.deploy_timeout, out):
             return 4
-        return run_smoke(args, out)
+        smoke = run_smoke(args, out) if args.smoke else 0
+        return (run_cards(args, out) if args.cards else 0) or smoke
 
     favicon_guard(args, out)
     page = resolve_page(args.page, out) if args.page else None

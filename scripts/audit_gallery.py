@@ -574,7 +574,7 @@ def check_description(label: str, desc: str, sheet_row: int) -> list[Finding]:
 
 def check_duplicates(records: Sequence[tuple[int, str, dict[str, str]]]) -> list[Finding]:
     """ERROR: duplicate titles, case-insensitively (push_painting.py's match).
-    A postcard may share its painting's title: push_painting.py keeps the two apart."""
+    A card or postcard may share its painting's title: push_painting.py keeps them apart."""
     seen: dict[str, int] = {}
     out: list[Finding] = []
     for sheet_row, label, d in records:
@@ -582,7 +582,8 @@ def check_duplicates(records: Sequence[tuple[int, str, dict[str, str]]]) -> list
         if not title:
             continue
         tags = {c.split(":")[0].strip().lower() for c in d.get("collection", "").split(",")}
-        key = title.lower() + (" (postcard)" if "postcards" in tags else "")
+        key = title.lower() + (" (postcard)" if "postcards" in tags
+                               else " (card)" if "greeting cards" in tags else "")
         if key in seen:
             out.append(Finding(
                 "ERROR", "duplicate-title", label, "title",
@@ -744,13 +745,8 @@ def check_recent(records: Sequence[tuple[int, str, dict[str, str]]]) -> list[Fin
 # Drive cross-check (opt-in — needs OAuth, may open a browser)
 # --------------------------------------------------------------------------
 
-def check_drive(records: Sequence[tuple[int, str, dict[str, str]]]) -> list[Finding]:
-    """Cross-check sheet image IDs against the portfolio Drive folder.
-
-    OPT-IN ONLY. Imports the Google client libraries lazily so that the
-    default CSV path runs on a bare `python3` with no venv. Read-only: lists
-    files, never mutates.
-    """
+def google_service(api: str, version: str):
+    """A Drive or Sheets client on the publishing login, or a Finding saying why not."""
     pipeline_dir = Path(__file__).resolve().parent.parent / "tools" / "image_pipeline"
     sys.path.insert(0, str(pipeline_dir))
 
@@ -766,29 +762,80 @@ def check_drive(records: Sequence[tuple[int, str, dict[str, str]]]) -> list[Find
             from googleapiclient.discovery import build  # noqa: PLC0415
             creds = Credentials.from_authorized_user_file(
                 str(push_token),
-                ["https://www.googleapis.com/auth/drive"],
+                ["https://www.googleapis.com/auth/drive"],     # also covers reading Sheets
             )
-            drive = build("drive", "v3", credentials=creds, cache_discovery=False)
-        else:
-            # Fallback: the shared helper. NOTE: this may open a browser.
-            import drive_auth  # noqa: PLC0415
-            if not oauth_client.exists():
-                return [Finding(
-                    "ERROR", "drive-auth-missing", "", "",
-                    f"neither {push_token.name} nor {oauth_client.name} "
-                    f"found in {pipeline_dir} — cannot run --check-drive",
-                )]
-            drive = drive_auth.get_user_drive_service(oauth_client)
+            return build(api, version, credentials=creds, cache_discovery=False)
+        if api != "drive":
+            return Finding("WARN", "sheet-auth-missing", "", "",
+                           f"no {push_token.name}: the sheet itself was not read, "
+                           "only its published copy, which can be minutes old")
+        # Fallback: the shared helper. NOTE: this may open a browser.
+        import drive_auth  # noqa: PLC0415
+        if not oauth_client.exists():
+            return Finding(
+                "ERROR", "drive-auth-missing", "", "",
+                f"neither {push_token.name} nor {oauth_client.name} "
+                f"found in {pipeline_dir} — cannot run --check-drive",
+            )
+        return drive_auth.get_user_drive_service(oauth_client)
     except ImportError as exc:
-        return [Finding(
+        return Finding(
             "ERROR", "drive-import-failed", "", "",
             f"Google API libraries unavailable ({exc}). Activate the venv: "
             f"source {pipeline_dir}/.venv/bin/activate",
-        )]
+        )
     except Exception as exc:  # noqa: BLE001 - surface as a finding, not a crash
-        return [Finding(
-            "ERROR", "drive-auth-failed", "", "", f"Drive auth failed: {exc}",
-        )]
+        return Finding("ERROR", "drive-auth-failed", "", "", f"Drive auth failed: {exc}")
+
+
+def to_records(header: Sequence[str], rows: Sequence[Sequence[str]]) -> list[tuple[int, str, dict[str, str]]]:
+    out = []
+    for i, row in enumerate(rows, start=2):
+        d = row_to_dict(header, row)
+        out.append((i, d.get("title") or f"<row {i}>", d))
+    return out
+
+
+def read_live_sheet(sheet_id: str, tab: str):
+    """Records of the sheet itself, or a Finding. The published copy the site reads lags
+    the sheet by minutes, so right after a push it still names pictures already in the Trash."""
+    sheets = google_service("sheets", "v4")
+    if isinstance(sheets, Finding):
+        return sheets
+    try:
+        values = sheets.spreadsheets().values().get(spreadsheetId=sheet_id, range=tab).execute().get("values", [])
+    except Exception as exc:  # noqa: BLE001
+        return Finding("ERROR", "sheet-read-failed", "", "", f"could not read the sheet itself: {exc}")
+    if not values:
+        return Finding("ERROR", "sheet-read-failed", "", "", f"the sheet's tab {tab!r} is empty")
+    return to_records([normalize_header(h) for h in values[0]], values[1:])
+
+
+def check_published_copy(live, published) -> list[Finding]:
+    """INFO when the published copy differs from the sheet: usually lag, gone in minutes."""
+    def rows(records):
+        return {n: {k: v.replace("\r\n", "\n").strip() for k, v in d.items() if v.strip()}
+                for n, _, d in records if any(v.strip() for v in d.values())}
+    a, b = rows(live), rows(published)
+    late = [n for n in sorted(a.keys() | b.keys()) if a.get(n) != b.get(n)]
+    if not late:
+        return []
+    return [Finding("INFO", "published-copy-late", "", "",
+                    f"the published copy differs from the sheet on row(s) {', '.join(map(str, late))}: "
+                    "normal for a few minutes after a change; if a rerun in 15 minutes still says this, "
+                    "check File > Share > Publish to web")]
+
+
+def check_drive(records: Sequence[tuple[int, str, dict[str, str]]]) -> list[Finding]:
+    """Cross-check sheet image IDs against the portfolio Drive folder.
+
+    OPT-IN ONLY. Imports the Google client libraries lazily so that the
+    default CSV path runs on a bare `python3` with no venv. Read-only: lists
+    files, never mutates.
+    """
+    drive = google_service("drive", "v3")
+    if isinstance(drive, Finding):
+        return [drive]
 
     try:
         drive_files: dict[str, str] = {}
@@ -923,7 +970,8 @@ def build_parser() -> argparse.ArgumentParser:
     site_config.add_site_arg(p)
     p.add_argument(
         "--check-drive", action="store_true",
-        help="also cross-check Drive (dead image pointers + orphan files). "
+        help="also cross-check Drive (dead image pointers + orphan files) against the "
+             "sheet itself, and note where its published copy is still behind. "
              "Needs OAuth and may open a browser — never runs by default.",
     )
     p.add_argument(
@@ -974,11 +1022,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     findings.extend(check_rows(header, rows))
 
     if args.check_drive:
-        records = [
-            (i + 2, (row_to_dict(header, r).get("title") or f"<row {i + 2}>"),
-             row_to_dict(header, r))
-            for i, r in enumerate(rows)
-        ]
+        records = to_records(header, rows)
+        if not args.csv:
+            live = read_live_sheet(t.get("sheetId", ""), t.get("sheetTab", ""))
+            if isinstance(live, Finding):
+                findings.append(live)
+            else:
+                findings.extend(check_published_copy(live, records))
+                records = live
         findings.extend(check_drive(records))
 
     if not args.quiet:
