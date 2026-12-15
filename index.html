@@ -3244,7 +3244,7 @@ function placeholderGradient(id) {
 function photoRatio(img) {
   const box = img.closest('.card-image-inner, .modal-image, .hero-image-wrap');
   if (box && img.naturalWidth && img.naturalHeight) box.style.setProperty('--photo-ratio', `${img.naturalWidth}/${img.naturalHeight}`);
-  if (SITE.trueScale && box && box.closest('.gallery-grid')) { clearTimeout(scaleTimer); scaleTimer = setTimeout(scaleCards, 100); }
+  if (SITE.trueScale && box && box.closest('.gallery-grid, .home-recent')) { clearTimeout(scaleTimer); scaleTimer = setTimeout(scaleCards, 100); }
 }
 
 // "watercolor" or "other", from the free-text medium; site CSS may mat watercolors.
@@ -4883,7 +4883,7 @@ function computeMasonry() {
 function scaleCards() {
   if (!SITE.trueScale) return;
   const all = PAINTINGS.concat(CARDS);
-  const cards = [...document.querySelectorAll('.gallery-grid .painting-card')]
+  const cards = [...document.querySelectorAll('.gallery-grid .painting-card, .home-recent .painting-card')]
     .filter(c => c.offsetParent)
     .map(c => ({ c, img: c.querySelector('.card-image'), p: all.find(x => x.id === +c.dataset.cardId) }))
     .filter(x => x.img && x.p && x.p.widthIn && x.p.heightIn);
