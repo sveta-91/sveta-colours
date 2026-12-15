@@ -314,7 +314,7 @@ def find_phrases(text: str, phrases: Iterable[str]) -> list[str]:
 # --------------------------------------------------------------------------
 
 # Optional columns allowed after the 11 required ones, in any order.
-OPTIONAL_COLUMNS: tuple[str, ...] = ("cover", "order", "slug", "framing", "titleru", "descriptionru", "mediumru", "rusource", "pdf")
+OPTIONAL_COLUMNS: tuple[str, ...] = ("cover", "order", "slug", "framing", "titleru", "descriptionru", "mediumru", "rusource", "pdf", "back")
 
 # Default sizes of postcards and greeting cards (collection tag), as on the site.
 CARD_DEFAULT_SIZES = {"postcards": "4x6 in", "greeting cards": "5x7 in"}
