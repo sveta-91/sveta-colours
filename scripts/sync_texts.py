@@ -40,7 +40,7 @@ import site_config  # noqa: E402
 
 # Mirrors TEXT_LABELS in index.html. Keep the two in step.
 TEXT_LABELS = {
-    "home": ["headline", "under headline", "from the studio", "on painting"],
+    "home": ["headline", "under headline", "from the studio", "on painting", "how to buy", "home painting line"],
     "about": ["about"],
     "faq": ["question", "answer"],
 }
