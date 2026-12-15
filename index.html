@@ -1844,7 +1844,6 @@ section.works-chapter:not(:has(~ section.works-chapter)) { padding-bottom: 6rem;
   margin-bottom: 1.2rem;
 }
 .about-process .section-title { display: block; margin: 3rem 0 1.5rem; }
-.about-process .section-title .eyebrow { display: block; margin-bottom: 0.5rem; }
 .about-process .section-title h2 { font-size: 2rem; }
 section.about-section { padding-top: 0; }
 @media (max-width: 1023px) {
@@ -2599,7 +2598,7 @@ const I18N_RU = {
   'Detail: {0}': 'Фрагмент: {0}',
   'By theme': 'По темам', 'View &rarr;': 'Смотреть &rarr;',
   'From the studio': 'Из мастерской', 'Read more': 'Читать дальше', 'Notes': 'Отзывы',
-  'From collectors': 'Отзывы коллекционеров', 'Process': 'Процесс', 'On painting': 'О живописи',
+  'From collectors': 'Отзывы коллекционеров', 'On painting': 'О живописи',
   'Selected exhibitions': 'Выставки', 'Press &amp; shows': 'Пресса и выставки',
   'Email address': 'Адрес эл. почты', 'Subscribe': 'Подписаться',
   // list pages
@@ -4250,7 +4249,6 @@ function renderProcessSection() {
     <section>
       <div class="section-inner">
         <div class="section-title">
-          <span class="eyebrow">${t('Process')}</span>
           <h2>${t('On painting')}</h2>
         </div>
         <div class="process-grid" style="${photo ? '' : 'grid-template-columns: 1fr;'}">
@@ -4615,7 +4613,6 @@ function renderAbout() {
         </div>
         <div class="about-process reveal">
           <div class="section-title">
-            <span class="eyebrow">${t('Process')}</span>
             <h2>${t('On painting')}</h2>
           </div>
           ${textParas('home', 'on painting').join('\n')}
