@@ -298,3 +298,9 @@ things she'd still rather not have.
 - **She said:** «туман, который никуда не уходит -> неподвижный туман»
 - **She meant:** One plain adjective instead of a clause; her Russian is shorter than the literal translation.
 - **Fix applied:** Russian home Doc and `texts/ru/home.txt`, [under headline].
+
+### 2026-12-15 — Shipping note under the price — `AUTHOR-REVISION`
+- **I wrote:** “Shipping included, anywhere in the world. Insured, from Canada.” / «Доставка входит в цену, по всему миру. Отправляю из Канады со страховкой.»
+- **She said:** “Shipping included, anywhere in the world. Insured, from Canada. --> Shipping included. Insured, from Canada.  --- worldwide should stay only in FAQ”
+- **She meant:** Say "worldwide" once, in the FAQ; the short note under every price stays short. Russian cut the same way.
+- **Fix applied:** `shippingNote` EN + RU in `sites/sveta/site.json`. Asked separately about the footer line, which also says worldwide.
