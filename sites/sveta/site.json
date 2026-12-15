@@ -57,7 +57,7 @@
     },
     "shipping": {
       "fromCountry": "Canada",
-      "rates": { "CA": 40, "US": 60, "other": 90 },
+      "rates": { "CA": 0, "US": 0, "other": 0 },
       "handlingDays": [0, 5],
       "transitDays": { "CA": [2, 10], "US": [4, 7] }
     },
@@ -98,7 +98,7 @@
     "strings": {
       "logoLabel": "Sveta Colours — home",
       "navNote": "Original paintings<br>Thornhill, Ontario",
-      "shippingNote": "Shipping: $40 in Canada, $60 to the USA, $90 elsewhere. Insured, from Canada.",
+      "shippingNote": "Shipping included, anywhere in the world. Insured, from Canada.",
       "holdNote": "I'll hold the painting for you while we talk.",
       "cardNote": "Printed from my watercolour",
       "postcardNote": "Printed from my painting",
@@ -123,7 +123,7 @@
     "stringsRu": {
       "logoLabel": "Sveta Colours — на главную",
       "navNote": "Живопись Светы<br>Торнхилл, Онтарио",
-      "shippingNote": "Доставка: по Канаде $40, в США $60, в другие страны $90. Отправляю из Канады со страховкой.",
+      "shippingNote": "Доставка входит в цену, по всему миру. Отправляю из Канады со страховкой.",
       "holdNote": "Пока мы переписываемся, картина остаётся за вами.",
       "cardNote": "Напечатано с моей акварели",
       "postcardNote": "Напечатано с моей картины",

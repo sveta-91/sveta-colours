@@ -40,9 +40,9 @@
     "shipping": {
       "fromCountry": "Canada",
       "rates": {
-        "CA": 40,
-        "US": 60,
-        "other": 90
+        "CA": 0,
+        "US": 0,
+        "other": 0
       },
       "handlingDays": [
         0,
