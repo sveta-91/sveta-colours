@@ -226,6 +226,7 @@ const SITE = {
     "logoLabel": "Sveta Colours — home",
     "navNote": "Original paintings<br>Thornhill, Ontario",
     "shippingNote": "Shipping: $40 in Canada, $60 to the USA, $90 elsewhere. Insured, from Canada.",
+    "holdNote": "I'll hold the painting for you while we talk.",
     "cardNote": "Printed from my watercolour",
     "postcardNote": "Printed from my painting",
     "replyNote": "Replies within a day or two.",
@@ -250,6 +251,7 @@ const SITE = {
     "logoLabel": "Sveta Colours — на главную",
     "navNote": "Живопись Светы<br>Торнхилл, Онтарио",
     "shippingNote": "Доставка: по Канаде $40, в США $60, в другие страны $90. Отправляю из Канады со страховкой.",
+    "holdNote": "Пока мы переписываемся, картина остаётся за вами.",
     "cardNote": "Напечатано с моей акварели",
     "postcardNote": "Напечатано с моей картины",
     "replyNote": "Обычно отвечаю за день-два.",
@@ -2392,6 +2394,19 @@ body.cursor-hide * { cursor: none !important; }
   .mobile-cta { background: var(--accent); height: 48px; }
   .hero-credit .sep { margin: 0 0.1rem; }  /* title, size and price on one line */
 }
+
+/* Phones: "Write to me" right under the price and shipping line, not after the
+   table. Size and medium are already in the line under the title, so those two
+   rows go; the table stays if it holds anything else. */
+@media (max-width: 768px) {
+  .modal-details > * { order: 2; }
+  .modal-details > h2, .modal-details > .modal-sub, .modal-details > .description,
+  .modal-details > .modal-price, .modal-details > .modal-shipping,
+  .modal-details > .card-note, .modal-details > .card-pdf { order: 0; }
+  .modal-details > .modal-cta { order: 1; margin-top: 0.75rem; }
+  .modal-meta .row-size, .modal-meta .row-medium { display: none; }
+  .modal-meta:not(:has(.row:not(.row-size):not(.row-medium))) { display: none; }
+}
 </style>
 <!-- SITE:CSS:END -->
 </head>
@@ -3511,7 +3526,7 @@ function inquiryHTML(p, subjectText) {
   const safeSubject = subjectText.replace(/"/g, '&quot;');
   const intent = /^Commission/.test(subjectText) ? 'commission' : 'question';
   return `<button type="button" class="cta-link inquiry-toggle" aria-expanded="false" aria-controls="inquiryForm" onclick="openInquiry()">${t('Write to studio &rarr;')}</button>
-    <form id="inquiryForm" class="inquiry-form" hidden onsubmit="return sendInquiry(event)">
+    <form id="inquiryForm" class="inquiry-form" hidden${!p.sold && !isCard(p) && SITE.strings.holdNote ? ' data-hold="1"' : ''} onsubmit="return sendInquiry(event)">
       <input type="hidden" name="_subject" value="${safeSubject}">
       <input type="hidden" name="painting" value="${((p.titleEn || p.title) + (isPostcard(p) ? ' (postcard)' : '')).replace(/"/g, '&quot;')}">
       <input type="hidden" name="intent" value="${intent}">
@@ -3562,9 +3577,10 @@ async function sendInquiry(e) {
     if (!reply.ok) throw new Error(reply.error || 'no confirmation');
     track('inquiry-sent', { intent: data.intent || '', painting: data.painting || '' });
     const to = data.email.replace(/</g, '&lt;');
+    const hold = form.dataset.hold ? ' ' + SITE.strings.holdNote : '';
     form.innerHTML = RU
-      ? `<div class="inquiry-done">Спасибо! Сообщение получено, я отвечу на ${to} ${SITE.strings.replyWhen}.</div>`
-      : `<div class="inquiry-done">Thank you. Your message is with the studio; I'll reply to ${to} ${SITE.strings.replyWhen}.</div>`;
+      ? `<div class="inquiry-done">Спасибо! Сообщение получено, я отвечу на ${to} ${SITE.strings.replyWhen}.${hold}</div>`
+      : `<div class="inquiry-done">Thank you. Your message is with the studio; I'll reply to ${to} ${SITE.strings.replyWhen}.${hold}</div>`;
   } catch (err) {
     btn.disabled = false;
     status.textContent = RU

@@ -72,3 +72,16 @@
   .mobile-cta { background: var(--accent); height: 48px; }
   .hero-credit .sep { margin: 0 0.1rem; }  /* title, size and price on one line */
 }
+
+/* Phones: "Write to me" right under the price and shipping line, not after the
+   table. Size and medium are already in the line under the title, so those two
+   rows go; the table stays if it holds anything else. */
+@media (max-width: 768px) {
+  .modal-details > * { order: 2; }
+  .modal-details > h2, .modal-details > .modal-sub, .modal-details > .description,
+  .modal-details > .modal-price, .modal-details > .modal-shipping,
+  .modal-details > .card-note, .modal-details > .card-pdf { order: 0; }
+  .modal-details > .modal-cta { order: 1; margin-top: 0.75rem; }
+  .modal-meta .row-size, .modal-meta .row-medium { display: none; }
+  .modal-meta:not(:has(.row:not(.row-size):not(.row-medium))) { display: none; }
+}

@@ -30,6 +30,8 @@ One folder per artist. `index.html` is shared code plus one generated block
   - `heroPhone` (optional): the phone's first screen inside one painting, `{"slug": "sunset-in-vancouver",
     "position": "30% 0%"}`: the painting's slug in the sheet and which part stays in view (CSS
     object-position). Collection links go under it. Without it: `heroBackdrop`, or the plain home.
+  - `strings.holdNote` / `stringsRu.holdNote` (optional): added to the thank-you after a message about
+    a painting for sale (not a card, not a sold one), e.g. "I'll hold the painting for you while we talk."
   - `strings.heroPlace` / `stringsRu.heroPlace` (optional): one line over the headline on phones
     (what this is and where); `heroPrice: true` (optional): the price in the home painting's caption.
   - `processOnHome: false` (optional): the "On painting" section (text + studio photo) only on About,
