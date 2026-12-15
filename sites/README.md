@@ -51,7 +51,7 @@ One folder per artist. `index.html` is shared code plus one generated block
     are owned by the sveta.colours account ("sveta-colours site text: home (RU)" etc.),
     published to the web; edit them there and mirror into `texts/ru/`.
 - **`theme.css`**: the `:root` colour and font tokens, including the surfaces
-  built on the palette (`--nav-bg`, `--nav-menu-bg`, `--paper-veil`,
+  built on the palette (`--nav-bg`, `--paper-veil`,
   `--paper-veil-strong`, `--overlay`, `--ink-bar`, `--placeholder`). Check with
   `python3 scripts/check_contrast.py --site <name>` (AA 4.5 for text, 3:1 for the
   focus ring); `--strict` builds run it too.

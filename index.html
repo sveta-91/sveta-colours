@@ -85,7 +85,6 @@
 
   /* Surfaces built on the palette (were literals in the shared CSS) */
   --nav-bg: rgba(234, 230, 222, 0.86);
-  --nav-menu-bg: rgba(234, 230, 222, 0.98);
   --paper-veil: rgba(247, 245, 239, 0.92);
   --paper-veil-strong: rgba(247, 245, 239, 0.94);
   --overlay: rgba(20, 19, 15, 0.55);
@@ -1939,19 +1938,41 @@ footer {
 @media (max-width: 768px) {
   .hamburger { display: flex; }
 
+  /* The menu is a drawer from the right over a dimmed page (#37, Sveta chose
+     option B, 2026-12-15). 69px = the top bar's 68px + its line. */
   nav .nav-links {
-    display: none;
+    display: flex;
     position: absolute;
-    top: 100%; left: 0; right: 0;
-    background: var(--nav-menu-bg);
-    backdrop-filter: blur(14px);
+    top: 100%; right: 0; left: auto;
+    width: min(84vw, 340px);
+    height: calc(100dvh - 69px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
-    padding: 1.5rem 2rem;
-    gap: 1.1rem;
-    border-bottom: 1px solid var(--hairline);
+    align-items: stretch;
+    gap: 0;
+    text-align: left;
+    padding: 0.5rem 1.6rem 2.5rem;
+    background: var(--bg);
+    border-left: 1px solid var(--hairline);
+    box-shadow: -18px 0 40px rgba(20, 19, 15, 0.14);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
   }
-
-  nav .nav-links.open { display: flex; }
+  nav .nav-links.open { transform: none; visibility: visible; transition: transform 0.25s ease; }
+  nav .nav-links > li { border-bottom: 1px solid var(--hairline); }
+  nav .nav-links > li > a { display: block; padding: 0.95rem 0; font-size: 1.02rem; letter-spacing: 0.02em; color: var(--text); }
+  nav .nav-links > li > a.active { font-weight: 500; }
+  nav .nav-links > li > a.active::after { display: none; }
+  nav .nav-links > li > a.active::before { content: ''; display: inline-block; width: 0.9rem; height: 1px; background: var(--text); vertical-align: middle; margin-right: 0.6rem; }
+  .nav-coll-li { display: block; }
+  .nav-colls { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 1rem; padding: 0; }
+  nav .nav-links a.coll-tab { display: flex; align-items: center; gap: 0.8rem; padding: 0.35rem; font-size: 0.95rem; letter-spacing: 0; color: var(--text); }
+  nav .nav-links a.coll-tab::after { display: none; }
+  /* The dimmed page lets a tap through: it closes the menu and still opens
+     what was tapped (#36). */
+  body.menu-open::before { content: ''; position: fixed; inset: 0; z-index: 95; background: rgba(20, 19, 15, 0.38); pointer-events: none; }
 
   .hero { padding: 2.25rem 1.5rem 0; gap: 2rem; }
 
@@ -2164,6 +2185,7 @@ body.cursor-hide * { cursor: none !important; }
 .reveal.visible { opacity: 1; transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
+  nav .nav-links { transition: none !important; }
   .reveal, .painting-card, .painting-card .card-image img,
   .btn, a, .modal, .custom-cursor { transition: none !important; animation: none !important; }
   .reveal { opacity: 1; transform: none; }
@@ -2392,18 +2414,41 @@ body.cursor-hide * { cursor: none !important; }
 @media (min-width: 769px) and (max-width: 1023px) {
   .hamburger { display: flex; order: 3; }
   .lang-switch { order: 2; margin-left: auto; margin-right: 0.9rem; }
+  /* The menu is a drawer from the right over a dimmed page (#37, Sveta chose
+     option B, 2026-12-15; same as on phones). 69px = the top bar's 68px + its line. */
   nav .nav-links {
-    display: none;
+    display: flex;
     position: absolute;
-    top: 100%; left: 0; right: 0;
-    background: var(--nav-menu-bg);
-    backdrop-filter: blur(14px);
+    top: 100%; right: 0; left: auto;
+    width: min(84vw, 340px);
+    height: calc(100dvh - 69px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
-    padding: 1.5rem 2rem;
-    gap: 1.1rem;
-    border-bottom: 1px solid var(--hairline);
+    align-items: stretch;
+    gap: 0;
+    text-align: left;
+    padding: 0.5rem 1.6rem 2.5rem;
+    background: var(--bg);
+    border-left: 1px solid var(--hairline);
+    box-shadow: -18px 0 40px rgba(20, 19, 15, 0.14);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
   }
-  nav .nav-links.open { display: flex; }
+  nav .nav-links.open { transform: none; visibility: visible; transition: transform 0.25s ease; }
+  nav .nav-links > li { border-bottom: 1px solid var(--hairline); }
+  nav .nav-links > li > a { display: block; padding: 0.95rem 0; font-size: 1.02rem; letter-spacing: 0.02em; color: var(--text); }
+  nav .nav-links > li > a.active { font-weight: 500; }
+  nav .nav-links > li > a.active::after { display: none; }
+  nav .nav-links > li > a.active::before { content: ''; display: inline-block; width: 0.9rem; height: 1px; background: var(--text); vertical-align: middle; margin-right: 0.6rem; }
+  .nav-coll-li { display: block; }
+  .nav-colls { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 1rem; padding: 0; }
+  nav .nav-links a.coll-tab { display: flex; align-items: center; gap: 0.8rem; padding: 0.35rem; font-size: 0.95rem; letter-spacing: 0; color: var(--text); }
+  nav .nav-links a.coll-tab::after { display: none; }
+  /* The dimmed page lets a tap through: it closes the menu and still opens
+     what was tapped (#36). */
+  body.menu-open::before { content: ''; position: fixed; inset: 0; z-index: 95; background: rgba(20, 19, 15, 0.38); pointer-events: none; }
 }
 
 /* Phones: the "Write to me" bar in the site's ink blue, a little lower */
@@ -3124,12 +3169,14 @@ function toggleMenu() {
   const btn = document.querySelector('.hamburger');
   const willOpen = !links.classList.contains('open');
   links.classList.toggle('open');
+  document.body.classList.toggle('menu-open', willOpen);
   if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
 }
 function closeMenu() {
   const links = document.getElementById('navLinks');
   if (!links) return;
   links.classList.remove('open');
+  document.body.classList.remove('menu-open');
   const btn = document.querySelector('.hamburger');
   if (btn) btn.setAttribute('aria-expanded', 'false');
 }

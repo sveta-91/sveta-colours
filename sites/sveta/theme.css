@@ -24,7 +24,6 @@
 
   /* Surfaces built on the palette (were literals in the shared CSS) */
   --nav-bg: rgba(234, 230, 222, 0.86);
-  --nav-menu-bg: rgba(234, 230, 222, 0.98);
   --paper-veil: rgba(247, 245, 239, 0.92);
   --paper-veil-strong: rgba(247, 245, 239, 0.94);
   --overlay: rgba(20, 19, 15, 0.55);
