@@ -34,6 +34,7 @@ docs/
   site-extensions-plan.md        — agreed plan: full painting pages, Umami traffic, Stripe for originals; Saatchi + 103-site survey
   prototypes/painting-page/      — #5 prototype: options A/B/C screenshots + code; A (gallery page) chosen
   plans/backlog.md               — epic/ticket ids → GitHub issue numbers (#1–#13)
+  plans/room-view.md             — plan: a painting on a wall at its real size (not started)
   olgazai-plan.md                — planned: second site olgazai.com from the same code (shared index.html + per-site block)
   new-artist-onboarding.md       — runbook for the next artist's site: kit → Drive → sheet/Docs → form → Cloudflare, who does each step
   portfolio-playbook.md          — how to build a similar site from scratch; ends with "Extending the site" (backend plan)
