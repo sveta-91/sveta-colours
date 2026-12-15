@@ -725,6 +725,13 @@ button.hero-image-wrap {
   padding-top: 2rem;
   border-top: 1px solid var(--hairline);
 }
+/* Pages built of chapters (All Paintings, Postcards): each chapter is its own
+   <section>. They start under the page title as a collection page does (1rem)
+   and sit 4rem apart instead of 6rem + 6rem; the last keeps the full bottom
+   space before the contact block (#38). */
+section.works-chapter { padding-top: 1rem; padding-bottom: 0; }
+section.works-chapter ~ section.works-chapter { padding-top: 4rem; }
+section.works-chapter:not(:has(~ section.works-chapter)) { padding-bottom: 6rem; }
 .hang-chapter:first-child {
   margin-top: 0;
   padding-top: 0;
