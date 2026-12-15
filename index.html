@@ -711,16 +711,17 @@ button.hero-image-wrap {
   .gallery-grid { gap: 3.5rem 0; }
 }
 
-/* Editorial size-chapter heading on /works. Two sections — large 16×20 and
-   small 11×14 — each preceded by this label so the page reads as two rooms
-   instead of one flat 11-painting feed. Display-italic + hairline rule. */
+/* Section heading inside a page: the size or medium chapters of All Paintings,
+   the sets of the Postcards page. Larger and darker than the card titles under
+   it (1.25rem), so it reads as the name of the group (#33). Hairline rule above. */
 .hang-chapter {
   font-family: var(--font-brand);
-  font-size: 1.05rem;
+  font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem);
   font-weight: 400;
   letter-spacing: 0.01em;
-  color: var(--text-muted);
-  margin: 4rem 0 1.5rem;
+  line-height: 1.2;
+  color: var(--text);
+  margin: 4rem 0 1.75rem;
   padding-top: 2rem;
   border-top: 1px solid var(--hairline);
 }
