@@ -901,31 +901,25 @@ def run_smoke(args, out: Out) -> int:
 # --------------------------------------------------------------------------
 
 CARDS_JS = r"""
-return CARDS.map(p => ({id: p.id, title: p.title, page: cardPage(p), sold: !!p.sold, price: p.price || 0, pdf: p.pdf || '',
+return CARDS.map(p => ({id: p.id, title: p.title, page: cardPage(p), sold: !!p.sold, price: p.price || 0, back: p.back || '',
   note: isPostcard(p) ? (SITE.strings.postcardNote || '')
         : /watercolou?r/i.test(p.medium) ? (SITE.strings.cardNote || '') : ''}));
 """
 CARD_POPUP_JS = r"""
 const m = document.querySelector('.modal-overlay.open'); if (!m) return null;
 const q = s => m.querySelector(s), txt = e => e ? e.textContent.trim() : '';
-const im = q('.modal-image img');
+const im = q('.modal-image .side-main img') || q('.modal-image img');
 return {price: txt(q('.modal-price')), note: txt(q('.card-note')), shipping: !!q('.modal-shipping'),
-  pdf: q('a.card-pdf') ? q('a.card-pdf').href : '', picturePdf: q('a.card-pdf-picture') ? q('a.card-pdf-picture').href : '',
-  image: im ? im.naturalWidth : 0};
+  sides: m.querySelectorAll('.card-side').length, drive: m.querySelectorAll('a[href*="drive.google.com"]').length,
+  image: im ? im.naturalWidth : 0, src: im ? im.currentSrc : ''};
 """
 
 
-def pdf_is_public(link: str) -> str:
-    """'' when the PDF behind a Drive link downloads without a login, else what went wrong."""
-    m = re.search(r"/d/([\w-]+)", link)
-    if not m:
-        return f"not a Drive link: {link}"
-    try:
-        with urllib.request.urlopen(
-                f"https://drive.google.com/uc?export=download&id={m.group(1)}", timeout=30) as r:
-            return "" if r.read(5) == b"%PDF-" else "does not open without a Google login"
-    except OSError as e:
-        return f"does not open: {e}"
+# The back: tap "Back" and wait until the big picture is the sheet's back and has loaded.
+SHOW_BACK_JS = r"""
+const m = document.querySelector('.modal-overlay.open'); const b = m && m.querySelectorAll('.card-side')[1];
+if (b) b.click();
+"""
 
 
 def run_cards(args, out: Out) -> int:
@@ -938,7 +932,7 @@ def run_cards(args, out: Out) -> int:
     opts.add_argument("--headless=new")
     opts.add_argument("--window-size=1440,1000")
     driver = webdriver.Chrome(options=opts)
-    rows, pdfs = [], {}
+    rows = []
     try:
         for lang in langs:
             driver.get(f"{base}?lang={lang}")
@@ -960,6 +954,15 @@ def run_cards(args, out: Out) -> int:
                     if v and v["image"] or time.time() > end:
                         break
                     time.sleep(0.25)
+                back = None
+                if v and v["sides"] == 2:
+                    driver.execute_script(SHOW_BACK_JS)
+                    end = time.time() + args.timeout
+                    while True:
+                        back = driver.execute_script(CARD_POPUP_JS)
+                        if back and back["src"].startswith(c["back"]) and back["image"] or time.time() > end:
+                            break
+                        time.sleep(0.25)
                 driver.execute_script("closeModal(true);")
                 if not v:
                     bad.append("the pop-up did not open")
@@ -974,15 +977,14 @@ def run_cards(args, out: Out) -> int:
                         bad.append("shows the paintings' shipping line")
                     if v["note"] != c["note"]:
                         bad.append(f"note {v['note']!r}, expected {c['note']!r}")
-                    if not c["pdf"]:
-                        warn.append("no PDF in the sheet")
-                    elif v["pdf"] != c["pdf"] or v["picturePdf"] != c["pdf"]:
-                        bad.append("the PDF link or the picture does not open the sheet's PDF")
-                    else:
-                        if c["pdf"] not in pdfs:
-                            pdfs[c["pdf"]] = pdf_is_public(c["pdf"])
-                        if pdfs[c["pdf"]]:
-                            bad.append("PDF " + pdfs[c["pdf"]])
+                    if v["drive"]:
+                        bad.append("links to Google Drive (on an iPhone that opens the Drive app, #27)")
+                    if not c["back"]:
+                        warn.append("no back picture in the sheet")
+                    elif v["sides"] != 2:
+                        bad.append("no Front / Back pictures under the picture")
+                    elif not (back and back["src"].startswith(c["back"]) and back["image"]):
+                        bad.append("the back picture did not load")
                 rows.append({"lang": lang, "title": c["title"], "page": c["page"], "fail": bad, "warn": warn})
                 out.say(f"{'FAIL' if bad else 'ok':<4} {lang} {c['page']:<9} {c['title'][:32]:<32} "
                         f"{v['price'] if v else '-'}" + (f"  <- {'; '.join(bad)}" if bad else "")
@@ -1081,7 +1083,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cards", action="store_true",
                    help="check every greeting card and postcard in each language: on its "
                         "page, pop-up picture, price, \"Printed from\" note, no painting "
-                        "shipping line, and that its PDF opens without a Google login. "
+                        "shipping line, no Google Drive link, and that its back picture loads. "
                         "Run after publishing cards; exit 6 on any failure")
     p.add_argument("--smoke-widths", default="1440,390", metavar="W,W",
                    help="window widths for --smoke (default 1440,390)")

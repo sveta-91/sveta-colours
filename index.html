@@ -2304,8 +2304,17 @@ body.cursor-hide * { cursor: none !important; }
 .pp-more-card .t { font-family: var(--font-brand); font-size: 1.02rem; }
 .pp-more-card .m { font-size: .82rem; color: var(--text-muted); }
 .card-note { margin: .4rem 0; font-size: .95rem; color: var(--text); }
-.card-pdf { display: inline-block; align-self: flex-start; margin: .5rem 0 1rem; font-size: .95rem; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.card-pdf-picture { display: contents; cursor: pointer; }
+.has-sides { flex-direction: column; align-items: center; }
+.modal-image.has-sides { padding: 1rem 1rem .75rem; gap: .75rem; }
+.modal-image .side-main { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: center; }
+.modal-image .side-main img { max-height: calc(80vh - 7rem); }
+.pp-image.has-sides { gap: 1rem; }
+.card-sides { display: flex; gap: .75rem; justify-content: center; flex: none; }
+.card-side { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .3rem; background: none;
+  border: 1px solid transparent; border-radius: 4px; font: inherit; font-size: .8rem; color: var(--text); cursor: pointer; }
+.card-side img { height: 56px; width: auto; display: block; box-shadow: 0 1px 4px rgba(20,19,15,.2); }
+.card-side[aria-pressed="true"] { border-color: var(--text); }
+.card-side:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .modal-fullpage { display: inline-block; margin-top: 1.4rem; font-size: .88rem; color: var(--text); }
 @media (max-width: 768px) {
   .pp { padding-top: 1rem; }
@@ -2535,8 +2544,7 @@ const I18N_RU = {
   'Set of {0} postcards': 'Набор из {0} открыток', 'Set of {0} postcards: {1}': 'Набор из {0} открыток: {1}',
   "Hello, I'd like the set of {0} postcards: {1}.": 'Здравствуйте! Мне нужен набор из {0} открыток: {1}.',
   'More postcards': 'Ещё открытки',
-  'Greeting card': 'Открытка', 'See the card (PDF)': 'Посмотреть открытку (PDF)',
-  'See the postcard (PDF)': 'Посмотреть открытку (PDF)',
+  'Greeting card': 'Открытка', 'Front': 'Лицевая сторона', 'Back': 'Оборот',
   'About this card': 'Об открытке', 'Ask about this card': 'Спросить об открытке',
   'Greeting cards are coming soon.': 'Открытки скоро появятся.',
   'Paintings grouped by mood, light, and atmosphere.': 'Картины, собранные по настроению, свету и атмосфере.',
@@ -2813,12 +2821,6 @@ function driveImageURL(raw) {
   return '';
 }
 
-// `pdf` column: a Drive file ID or link. Opens in Drive's own viewer.
-function drivePdfURL(raw) {
-  const m = (raw || '').match(/\/d\/([\w-]{20,})/) || (raw || '').match(/[?&]id=([\w-]{20,})/) || (raw || '').match(/^([\w-]{20,})$/);
-  return m ? `https://drive.google.com/file/d/${m[1]}/view` : '';
-}
-
 function sheetRowToPainting(row, headers, index) {
   const get = (name) => {
     const i = headers.findIndex(h => h.toLowerCase().replace(/[^a-z]/g,'') === name);
@@ -2900,7 +2902,7 @@ function sheetRowToPainting(row, headers, index) {
     sold: sold,
     size: sizeCell,
     image: driveImageURL(get('image')),
-    pdf: drivePdfURL(get('pdf')),     // optional: a greeting card's front and back
+    back: driveImageURL(get('back')),  // optional: the back of a greeting card or postcard, shown beside the front
     description: (RU && get('descriptionru')) || get('description'),
     collections: collections,
     collOrder: collOrder,
@@ -3270,11 +3272,6 @@ function paintingImage(p, opts) {
   return `<div style="width:100%;height:100%;min-height:240px;background:${placeholderGradient(p.id)};display:flex;align-items:center;justify-content:center;" role="img" aria-label="${alt}"><span style="font-family:var(--font-body);font-size:1.1rem;color:rgba(20,19,15,0.22);text-align:center;padding:1rem;">${p.title}</span></div>`;
 }
 
-// The PDF of a greeting card (sheet column `pdf`): a text link, and the same
-// link around the picture. Both are empty when the row has no PDF.
-function pdfLink(p) {
-  return p.pdf ? `<a class="card-pdf" href="${p.pdf}" target="_blank" rel="noopener">${t(isPostcard(p) ? 'See the postcard (PDF)' : 'See the card (PDF)')} &rarr;</a>` : '';
-}
 // SITE.strings.cardNote: what a greeting card is printed from. Only for a
 // watercolour card, because the wording names the medium.
 // SITE.strings.postcardNote: the same line for every postcard.
@@ -3283,8 +3280,24 @@ function cardNote(p) {
   const note = SITE.strings.cardNote;
   return note && isCard(p) && /watercolou?r/i.test(p.medium) ? `<div class="card-note">${note}</div>` : '';
 }
-function pdfPicture(p, img) {
-  return p.pdf ? `<a class="card-pdf-picture" href="${p.pdf}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img}</a>` : img;
+// A card with a back picture (sheet column `back`): two small pictures under the
+// big one, front and back; a tap shows that side big. Kept inside the site: a
+// Drive link opens the Drive app on an iPhone and the visitor doesn't come back (#27).
+function cardSides(p) {
+  if (!p.back || !p.image) return '';
+  const side = (src, label, on) => `<button type="button" class="card-side" aria-pressed="${on}" data-src="${src}" data-alt="${p.title}, ${label.toLowerCase()}" onclick="showSide(this)">`
+    + `<img src="${sideURL(src, 200)}" alt="" loading="lazy"><span>${label}</span></button>`;
+  return `<div class="card-sides">${side(p.image, t('Front'), true)}${side(p.back, t('Back'), false)}</div>`;
+}
+function sideURL(src, w) { return src.indexOf('lh3.googleusercontent.com') !== -1 ? `${src}=w${w}` : src; }
+function showSide(btn) {
+  const box = btn.closest('.has-sides');
+  const img = box.querySelector('.side-main img, img.side-main');
+  const src = btn.dataset.src, lh3 = src.indexOf('lh3.googleusercontent.com') !== -1;
+  img.srcset = lh3 ? `${src}=w800 800w, ${src}=w1400 1400w, ${src}=w2000 2000w` : '';
+  img.src = sideURL(src, 1400);
+  if (btn !== box.querySelector('.card-side')) img.alt = btn.dataset.alt;
+  box.querySelectorAll('.card-side').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
 }
 
 function cardHTML(p) {
@@ -3469,14 +3482,13 @@ function openModal(id, opts) {
   // if CORS blocks (Google Drive sometimes does).
   document.getElementById('modalContent').innerHTML = `
     <button class="modal-close" onclick="closeModal()" aria-label="${t('Close')}">&times;</button>
-    <div class="modal-image" data-medium="${mediumKind(p)}" style="--ratio: ${modalRatio};">${pdfPicture(p, paintingImage(p, { crossOrigin: true, isModal: true }))}</div>
+    <div class="modal-image${cardSides(p) ? ' has-sides' : ''}" data-medium="${mediumKind(p)}" style="--ratio: ${modalRatio};">${cardSides(p) ? `<div class="side-main">${paintingImage(p, { crossOrigin: true, isModal: true })}</div>${cardSides(p)}` : paintingImage(p, { crossOrigin: true, isModal: true })}</div>
     <div class="modal-details">
       <h2 id="modalTitle">${p.title}</h2>
       ${subMeta ? `<div class="modal-sub">${subMeta}</div>` : ''}
       ${truncatedDesc ? `<p class="description">${truncatedDesc}</p>` : ''}
       ${priceHTML}
       ${cardNote(p)}
-      ${pdfLink(p)}
       ${metaHTML}
       ${extraHTML}
       ${ctaHTML}
@@ -4716,13 +4728,12 @@ function renderPaintingPage(p) {
   return `<article class="pp">
     ${crumbs}
     <div class="pp-top">
-      <div class="pp-image" data-medium="${mediumKind(p)}"><div class="pp-image-frame" style="--ratio:${aspectRatioFor(p)}">${pdfPicture(p, paintingImage(p, { isModal: true }))}</div></div>
+      <div class="pp-image${cardSides(p) ? ' has-sides' : ''}" data-medium="${mediumKind(p)}"><div class="pp-image-frame side-main" style="--ratio:${aspectRatioFor(p)}">${paintingImage(p, { isModal: true })}</div>${cardSides(p)}</div>
       <aside class="pp-panel">
         <h1>${p.title}</h1>
-        <div class="pp-sub">${t(isPostcard(p) ? 'Postcard' : card ? 'Greeting card' : 'Original painting')}${paintingMeta(p) ? ' · ' + paintingMeta(p) : ''}</div>
+        <div class="pp-sub">${t(isPostcard(p) ? 'Postcard' : card ? 'Greeting card' : 'Original painting')}${(isCard(p) ? formatDimensions(p) : paintingMeta(p)) ? ' · ' + (isCard(p) ? formatDimensions(p) : paintingMeta(p)) : ''}</div>
         ${price}
         ${cardNote(p)}
-        ${pdfLink(p)}
         ${button}
         <div class="pp-inquiry">${FORM_ENDPOINT ? inquiryHTML(p, subjectText) : ''}</div>
         ${notes.length ? `<ul class="pp-notes">${notes.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
