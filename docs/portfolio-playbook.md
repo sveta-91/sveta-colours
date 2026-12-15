@@ -72,7 +72,8 @@ Sveta's choice (2026-11-09), after rejecting a key/text Google Sheet: the long
 texts live in plain text files she can read and edit as text.
 
 - `texts/home.txt` (`[headline]`, `[under headline]`, `[from the studio]`,
-  `[on painting]` — the last shows on Home and About), `texts/about.txt`
+  `[on painting]` — on About, and on Home unless `processOnHome: false`; `[how to buy]` —
+  over the contact links; `[home painting line]` — `Title | line` under that home painting), `texts/about.txt`
   (`[about]`), `texts/faq.txt` (`[question]`/`[answer]` pairs, page order).
 - A `[label]` line opens a block (case-insensitive). Blank line = new paragraph,
   single line break = `<br>` (under-headline: one `<span>` per line). Text is

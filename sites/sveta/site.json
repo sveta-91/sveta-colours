@@ -94,6 +94,7 @@
     },
     "heroPhone": { "slug": "sunset-in-vancouver", "position": "30% 0%" },
     "heroPrice": true,
+    "processOnHome": false,
     "strings": {
       "logoLabel": "Sveta Colours — home",
       "navNote": "Original paintings<br>Thornhill, Ontario",

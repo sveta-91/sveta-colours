@@ -32,6 +32,8 @@ One folder per artist. `index.html` is shared code plus one generated block
     object-position). Collection links go under it. Without it: `heroBackdrop`, or the plain home.
   - `strings.heroPlace` / `stringsRu.heroPlace` (optional): one line over the headline on phones
     (what this is and where); `heroPrice: true` (optional): the price in the home painting's caption.
+  - `processOnHome: false` (optional): the "On painting" section (text + studio photo) only on About,
+    not on the home page.
   - `postcardSets` (optional): the set offer under each section of the Postcards page,
     `[{"name": "Toronto", "count": 4, "price": 20}]`. Shown only while that section has
     exactly `count` postcards; also sets the order of the sections.
