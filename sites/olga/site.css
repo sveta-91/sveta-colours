@@ -7,12 +7,23 @@ nav .logo { letter-spacing: 0.04em; font-size: 1.3rem; font-weight: 600; }
 @media (min-width: 1800px) { .hero-title { font-size: clamp(3rem, 2.6vw, 3.9rem); } }
 
 /* Watercolors hang matted. The photo is cropped to the painted area; the
-   page draws the mat: white ground, 9% margin, hairline edge.
+   page draws the mat: white ground, the same width on all four sides, hairline edge.
+   --mat-k is the margin as a share of the box width (padding % is of the width,
+   so it is equal on all sides). The box takes the photo's shape plus that
+   margin (--photo-ratio comes from the photo on load, the canvas before it),
+   so the picture fills the inside exactly and no side gets a wider band (#30).
+   Olga 2026-12-15: half the old margins (cards 9%, hero 7%, pop-up 5%).
    The edge is drawn INSIDE the card (::after): .card-image clips anything
    outside, and without it a white painting on its white mat would melt
    into the light page (tested at 360px with a pure white image). */
-.painting-card[data-medium="watercolor"] .card-image-inner { background: var(--mat); }
-.painting-card[data-medium="watercolor"] .card-image img { padding: 9%; background: var(--mat); }
+.painting-card[data-medium="watercolor"] .card-image-inner,
+.hero-image-wrap[data-medium="watercolor"],
+.modal-image[data-medium="watercolor"] {
+  --mat-ratio: calc(1 / ((1 - 2 * var(--mat-k)) / (var(--photo-ratio, var(--ratio, 4/5))) + 2 * var(--mat-k)));
+  background: var(--mat);
+}
+.painting-card[data-medium="watercolor"] .card-image-inner { --mat-k: .045; aspect-ratio: var(--mat-ratio); }
+.painting-card[data-medium="watercolor"] .card-image img { padding: 4.5%; background: var(--mat); }
 .painting-card .card-image-inner::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--border);
@@ -24,9 +35,23 @@ nav .logo { letter-spacing: 0.04em; font-size: 1.3rem; font-weight: 600; }
 .painting-card .card-image { border-bottom: 0; }
 
 .hero-image-wrap[data-medium="watercolor"] {
-  background: var(--mat);
+  --mat-k: .035;
+  --ratio: var(--hero-ratio, 4/5);
+  aspect-ratio: var(--mat-ratio);
   box-shadow: 0 0 0 1px var(--border), 0 14px 40px rgba(31, 35, 38, .09);
 }
-.hero-image-wrap[data-medium="watercolor"] img { padding: 7%; background: var(--mat); }
-.modal-image[data-medium="watercolor"] { background: var(--mat); }
-.modal-image[data-medium="watercolor"] img { padding: 5%; }
+.hero-image-wrap[data-medium="watercolor"] img { padding: 3.5%; background: var(--mat); }
+/* Pop-up: the picture box is the matted shape and no taller than the window
+   allows, so its width follows from that height. */
+.modal-image[data-medium="watercolor"]:not(.has-sides) { --mat-k: .025; aspect-ratio: var(--mat-ratio); min-height: 0; max-height: none; }
+.modal-image[data-medium="watercolor"]:not(.has-sides) img { padding: 2.5%; max-height: none; }
+@media (max-width: 768px) {
+  .modal-image[data-medium="watercolor"]:not(.has-sides) { width: min(100%, calc(70vh * var(--mat-ratio))); margin: 0 auto; }
+}
+@media (min-width: 769px) {
+  .modal-image[data-medium="watercolor"]:not(.has-sides) { width: min(1040px, calc(84vh * var(--mat-ratio))); }
+}
+@media (min-width: 2300px) {
+  .modal-image[data-medium="watercolor"]:not(.has-sides) { width: min(1360px, calc(84vh * var(--mat-ratio))); }
+}
+.modal-image[data-medium="watercolor"].has-sides img { padding: 2.5%; }

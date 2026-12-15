@@ -3225,6 +3225,12 @@ function placeholderGradient(id) {
   return grads[id % grads.length];
 }
 
+// The photo's own width/height on the box that frames it (card, pop-up, hero).
+function photoRatio(img) {
+  const box = img.closest('.card-image-inner, .modal-image, .hero-image-wrap');
+  if (box && img.naturalWidth && img.naturalHeight) box.style.setProperty('--photo-ratio', `${img.naturalWidth}/${img.naturalHeight}`);
+}
+
 // "watercolor" or "other", from the free-text medium; site CSS may mat watercolors.
 function mediumKind(p) { return /water/i.test((p && p.medium) || '') ? 'watercolor' : 'other'; }
 
@@ -3264,9 +3270,12 @@ function paintingImage(p, opts) {
     // mismatched aspect get small matte bars (see .card-image-inner bg).
     const ratioVar = opts.heroRatioVar ? '--hero-ratio' : '--ratio';
     const closestSel = opts.heroRatioVar ? '.hero-image-wrap' : '.card-image-inner';
+    // Every picture also gives its box --photo-ratio (the photo's own shape):
+    // a site that draws a mat (Olga's watercolours) sizes the box from it, so
+    // the mat is the same width on all four sides (#30).
     const onLoad = opts.heroRatioVar
-      ? `onload="(function(el){requestAnimationFrame(function(){var c=el.closest('${closestSel}');if(!c||!el.naturalWidth||!el.naturalHeight)return;var rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;var nr=el.naturalWidth/el.naturalHeight;var cur=rect.width/rect.height;if(Math.abs(nr-cur)/cur<0.05)return;c.style.setProperty('${ratioVar}',el.naturalWidth+'/'+el.naturalHeight);});})(this);"`
-      : '';
+      ? `onload="photoRatio(this);(function(el){requestAnimationFrame(function(){var c=el.closest('${closestSel}');if(!c||!el.naturalWidth||!el.naturalHeight)return;var rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;var nr=el.naturalWidth/el.naturalHeight;var cur=rect.width/rect.height;if(Math.abs(nr-cur)/cur<0.05)return;c.style.setProperty('${ratioVar}',el.naturalWidth+'/'+el.naturalHeight);});})(this);"`
+      : 'onload="photoRatio(this)"';
     return `<img src="${p.image}" ${srcsetAttr} alt="${alt}" ${wAttr} ${hAttr} ${loadAttr} ${crossOrigin} ${onLoad}>`;
   }
   return `<div style="width:100%;height:100%;min-height:240px;background:${placeholderGradient(p.id)};display:flex;align-items:center;justify-content:center;" role="img" aria-label="${alt}"><span style="font-family:var(--font-body);font-size:1.1rem;color:rgba(20,19,15,0.22);text-align:center;padding:1rem;">${p.title}</span></div>`;
