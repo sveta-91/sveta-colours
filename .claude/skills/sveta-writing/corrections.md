@@ -286,3 +286,9 @@ things she'd still rather not have.
 - **She said:** “I don't like that daisy line, revert to the previous version.”
 - **She meant:** No daisy line under the home painting; she asked for 3 bold and 2 unexpected options to choose from instead. A sentence lifted out of her own description does not automatically work alone.
 - **Fix applied:** Removed [home painting line] from both home Docs and texts/*home.txt; nothing shows under the caption.
+
+### 2026-12-14 — Russian line under Held Summer — `AUTHOR-REVISION`
+- **I wrote:** «В вазе всё ещё лето, что бы ни говорил календарь.» (translation of the English line she chose)
+- **She said:** «Тёплое разноцветье букета, для которого лето ещё не кончилось.»
+- **She meant:** In Russian she takes her own sentence from the painting's description over a translation of the English line; the two languages may differ.
+- **Fix applied:** Russian home Doc and `texts/ru/home.txt`, [home painting line].
