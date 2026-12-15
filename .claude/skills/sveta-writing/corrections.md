@@ -280,3 +280,9 @@ things she'd still rather not have.
 - **She said:** «Я не пишу несколько картин параллельно, всегда только одна в процессе.»
 - **She meant:** Say it in her own words: never several canvases in parallel, always one in progress. "За раз" read as a translation. English "I work on one painting at a time." left as is.
 - **Fix applied:** Russian home Doc and `texts/ru/home.txt` ([on painting], shown on About).
+
+### 2026-12-14 — Line under the home painting (Held Summer) — `REJECTED`
+- **I wrote:** “A white daisy that doesn't know the season has turned.” (lifted from her own Held Summer description) and «Белая ромашка, которая не знает, что время года уже сменилось.»
+- **She said:** “I don't like that daisy line, revert to the previous version.”
+- **She meant:** No daisy line under the home painting; she asked for 3 bold and 2 unexpected options to choose from instead. A sentence lifted out of her own description does not automatically work alone.
+- **Fix applied:** Removed [home painting line] from both home Docs and texts/*home.txt; nothing shows under the caption.
