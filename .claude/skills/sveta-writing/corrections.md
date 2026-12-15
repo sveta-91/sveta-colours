@@ -292,3 +292,9 @@ things she'd still rather not have.
 - **She said:** «Тёплое разноцветье букета, для которого лето ещё не кончилось.»
 - **She meant:** In Russian she takes her own sentence from the painting's description over a translation of the English line; the two languages may differ.
 - **Fix applied:** Russian home Doc and `texts/ru/home.txt`, [home painting line].
+
+### 2026-12-14 — Russian line under the home headline — `AUTHOR-REVISION`
+- **I wrote:** «Трамваи в снегу, туман, который никуда не уходит, цветы, которые не знают, что лето кончилось.»
+- **She said:** «туман, который никуда не уходит -> неподвижный туман»
+- **She meant:** One plain adjective instead of a clause; her Russian is shorter than the literal translation.
+- **Fix applied:** Russian home Doc and `texts/ru/home.txt`, [under headline].
