@@ -3244,6 +3244,7 @@ function placeholderGradient(id) {
 function photoRatio(img) {
   const box = img.closest('.card-image-inner, .modal-image, .hero-image-wrap');
   if (box && img.naturalWidth && img.naturalHeight) box.style.setProperty('--photo-ratio', `${img.naturalWidth}/${img.naturalHeight}`);
+  if (SITE.trueScale && box && box.closest('.gallery-grid')) { clearTimeout(scaleTimer); scaleTimer = setTimeout(scaleCards, 100); }
 }
 
 // "watercolor" or "other", from the free-text medium; site CSS may mat watercolors.
@@ -4801,6 +4802,8 @@ function render() {
     if (firstImg) firstImg.setAttribute('fetchpriority', 'high');
   });
 
+  requestAnimationFrame(scaleCards);
+
   // Update <title>
   document.title = pageTitleFor(currentPage);
 
@@ -4871,6 +4874,41 @@ function computeMasonry() {
 }
 
 // Flex layout reflows automatically on resize — no JS masonry needed.
+
+/* True scale (SITE.trueScale, Olga 2026-12-15, #29): every painting on a page
+   is drawn at the same pixels per inch, the most a card can give its canvas,
+   so a 16 × 20 is twice as wide as an 8 × 10 on the wall and on the screen.
+   Paintings of one row share a picture area and stand on its bottom line, so
+   the titles of a row start on one line. */
+function scaleCards() {
+  if (!SITE.trueScale) return;
+  const all = PAINTINGS.concat(CARDS);
+  const cards = [...document.querySelectorAll('.gallery-grid .painting-card')]
+    .filter(c => c.offsetParent)
+    .map(c => ({ c, img: c.querySelector('.card-image'), p: all.find(x => x.id === +c.dataset.cardId) }))
+    .filter(x => x.img && x.p && x.p.widthIn && x.p.heightIn);
+  if (!cards.length) return;
+  cards.forEach(({ img }) => { img.style.width = ''; img.style.minHeight = ''; });
+  // A drawn mat (--mat-k, Olga's watercolours) sits around the painting: the
+  // painting itself gets the inches, the mat comes on top.
+  const matOf = img => 1 - 2 * (parseFloat(getComputedStyle(img.querySelector('.card-image-inner') || img).getPropertyValue('--mat-k')) || 0);
+  cards.forEach(x => { x.mat = matOf(x.img); });
+  const ppi = Math.min(...cards.map(({ c, p, mat }) => c.clientWidth * mat / p.widthIn));
+  cards.forEach(({ img, p, mat }) => { img.style.width = `${(p.widthIn * ppi / mat).toFixed(1)}px`; });
+  const rows = new Map();
+  cards.forEach(x => {
+    const k = x.c.parentElement;   // one grid
+    const top = Math.round(x.c.offsetTop);
+    if (!rows.has(k)) rows.set(k, new Map());
+    rows.get(k).set(top, (rows.get(k).get(top) || []).concat(x));
+  });
+  rows.forEach(grid => grid.forEach(row => {
+    const h = Math.max(...row.map(({ img }) => img.offsetHeight));
+    row.forEach(({ img }) => { img.style.minHeight = `${h}px`; });
+  }));
+}
+let scaleTimer;
+window.addEventListener('resize', () => { clearTimeout(scaleTimer); scaleTimer = setTimeout(scaleCards, 150); });
 
 /* ========================================================
    FOOTER (rendered by JS so SITE_DATA controls visibility)

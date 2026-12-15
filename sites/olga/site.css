@@ -55,3 +55,11 @@ nav .logo { letter-spacing: 0.04em; font-size: 1.3rem; font-weight: 600; }
   .modal-image[data-medium="watercolor"]:not(.has-sides) { width: min(1360px, calc(84vh * var(--mat-ratio))); }
 }
 .modal-image[data-medium="watercolor"].has-sides img { padding: 2.5%; }
+
+/* True scale (#29, scaleCards() sets the widths): the picture is centred in its
+   card and stands on the bottom line of the row's picture area. */
+.gallery-grid .card-image { display: flex; flex-direction: column; justify-content: flex-end; margin-left: auto; margin-right: auto; }
+.gallery-grid .card-image-inner { flex: none; }
+/* Captions start right under the row's picture area, not at the card's bottom,
+   so a longer caption ("Commission similar") does not lift its title. */
+.gallery-grid .card-info { margin-top: 0; }

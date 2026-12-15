@@ -64,6 +64,7 @@
     "heroPinTitle": "",
     "featuredTitles": [],
     "chapterBy": "medium",
+    "trueScale": true,
     "portrait": {
       "src": "https://lh3.googleusercontent.com/d/1ptP_UCbCpoyh5kOEiW_OwU6Zjou6QisI",
       "fallback": "https://lh3.googleusercontent.com/d/1ptP_UCbCpoyh5kOEiW_OwU6Zjou6QisI",
