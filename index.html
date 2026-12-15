@@ -3098,6 +3098,7 @@ function paintingOfPage(page) {
 
 function showPage(page, opts) {
   opts = opts || {};
+  closeMenu();   // the phone menu never stays over a new page (#36)
   currentPage = page;
   if (!opts.fromHistory) {
     try {
@@ -3120,10 +3121,18 @@ function toggleMenu() {
   if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
 }
 function closeMenu() {
-  document.getElementById('navLinks').classList.remove('open');
+  const links = document.getElementById('navLinks');
+  if (!links) return;
+  links.classList.remove('open');
   const btn = document.querySelector('.hamburger');
   if (btn) btn.setAttribute('aria-expanded', 'false');
 }
+// A tap anywhere outside the open phone menu closes it; the tap itself still
+// does what it does (a link below the menu opens its page) (#36).
+document.addEventListener('click', e => {
+  const links = document.getElementById('navLinks');
+  if (links && links.classList.contains('open') && !e.target.closest('#navLinks, .hamburger')) closeMenu();
+}, true);
 
 function formatPriceText(p) {
   if (p.sold) return t('Sold');
@@ -3406,6 +3415,7 @@ function cardClick(e, id) {
 
 function openModal(id, opts) {
   opts = opts || {};
+  closeMenu();
   const p = PAINTINGS.concat(CARDS).find(x => x.id === id);
   if (!p) return;
   lastFocusedElement = document.activeElement;
