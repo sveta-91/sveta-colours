@@ -274,3 +274,9 @@ things she'd still rather not have.
 - **She said:** «да, внеси все три пункта»
 - **She meant:** Approved as shown. This replaces her 2026-11-16 decision to keep “the painting itself decides what it wants to be”.
 - **Fix applied:** Home Doc, `texts/home.txt`, `sites/sveta/site.json` and the sheet. Titles unchanged (“All Colors of Fall”).
+
+### 2026-12-14 — Russian "On painting", one painting at a time — `AUTHOR-REVISION`
+- **I wrote:** (existing text) «Я работаю над одной картиной за раз.»
+- **She said:** «Я не пишу несколько картин параллельно, всегда только одна в процессе.»
+- **She meant:** Say it in her own words: never several canvases in parallel, always one in progress. "За раз" read as a translation. English "I work on one painting at a time." left as is.
+- **Fix applied:** Russian home Doc and `texts/ru/home.txt` ([on painting], shown on About).
