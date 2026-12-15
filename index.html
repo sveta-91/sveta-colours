@@ -2435,7 +2435,7 @@ body.cursor-hide * { cursor: none !important; }
     </button>
     <ul class="nav-links" id="navLinks">
       <li><a href="/#home" data-page="home" onclick="event.preventDefault(); showPage('home'); closeMenu();" data-i18n>Home</a></li>
-      <li><a href="/#recent" data-page="recent" onclick="event.preventDefault(); showPage('recent'); closeMenu();" data-i18n>Recent</a></li>
+      <li><a href="/#recent" data-page="recent" onclick="event.preventDefault(); showPage('recent'); closeMenu();" data-i18n>Recent Paintings</a></li>
       <li><a href="/#collections" data-page="collections" onclick="event.preventDefault(); showPage('collections'); closeMenu();" data-i18n>Collections</a></li>
       <li class="nav-coll-li"><ul class="nav-colls" id="navCollections" aria-label="Collections" data-i18n-aria></ul></li>
       <li><a href="/#paintings" data-page="paintings" onclick="event.preventDefault(); showPage('paintings'); closeMenu();" data-i18n>All Paintings</a></li>
@@ -2507,8 +2507,8 @@ if (RU) {
 const I18N_RU = {
   // navigation and page furniture
   'Skip to content': 'Перейти к содержанию', 'Primary': 'Основное меню', 'Toggle menu': 'Меню',
-  'Language': 'Язык', 'Home': 'Главная', 'Recent': 'Новые', 'Collections': 'Коллекции',
-  'All Paintings': 'Все картины', 'All paintings': 'Все картины', 'About': 'Об авторе', 'FAQ': 'Вопросы',
+  'Language': 'Язык', 'Home': 'Главная', 'Recent Paintings': 'Новые работы', 'Collections': 'Коллекции',
+  'All Paintings': 'Все картины', 'About': 'Об авторе', 'FAQ': 'Вопросы и ответы',
   '&larr; Back': '&larr; Назад', 'Close': 'Закрыть', 'View →': 'Смотреть →',
   // full painting page (#6)
   'About this painting': 'О картине', 'Painting details': 'Подробности', 'Shipping & delivery': 'Доставка',
@@ -2531,8 +2531,7 @@ const I18N_RU = {
   // home
   'Featured painting': 'Главная картина', 'Selected works': 'Избранное',
   'Detail: {0}': 'Фрагмент: {0}',
-  'Recent paintings': 'Новые работы', 'See all paintings': 'Все картины',
-  'See all paintings &rarr;': 'Все картины &rarr;', 'By theme': 'По темам', 'View &rarr;': 'Смотреть &rarr;',
+  'By theme': 'По темам', 'View &rarr;': 'Смотреть &rarr;',
   'From the studio': 'Из мастерской', 'Read more': 'Читать дальше', 'Notes': 'Отзывы',
   'From collectors': 'Отзывы коллекционеров', 'Process': 'Процесс', 'On painting': 'О живописи',
   'Selected exhibitions': 'Выставки', 'Press &amp; shows': 'Пресса и выставки',
@@ -2540,7 +2539,7 @@ const I18N_RU = {
   // list pages
   'No paintings yet.': 'Картин пока нет.', 'Other works': 'Другие работы',
   'The latest from the studio.': 'Последние работы из мастерской.',
-  'Greeting Cards': 'Открытки', 'Greeting cards': 'Открытки',
+  'Greeting Cards': 'Открытки',
   'Postcards': 'Почтовые открытки', 'Postcard': 'Почтовая открытка',
   'Set of {0} postcards': 'Набор из {0} открыток', 'Set of {0} postcards: {1}': 'Набор из {0} открыток: {1}',
   "Hello, I'd like the set of {0} postcards: {1}.": 'Здравствуйте! Мне нужен набор из {0} открыток: {1}.',
@@ -2551,14 +2550,13 @@ const I18N_RU = {
   'Paintings grouped by mood, light, and atmosphere.': 'Картины, собранные по настроению, свету и атмосфере.',
   'All collections': 'Все коллекции', 'No collections defined yet.': 'Коллекций пока нет.',
   'No paintings in this collection yet.': 'В этой коллекции пока нет картин.',
-  'FAQ &amp; shipping': 'Вопросы и доставка',
   'Everything about ordering, shipping, returns, and care.': 'Всё о заказе, доставке, возврате и уходе за картиной.',
-  'Past work': 'Проданные работы', 'Past Work': 'Проданные работы', 'Nothing sold yet.': 'Пока ничего не продано.',
+  'Past Work': 'Проданные работы', 'Nothing sold yet.': 'Пока ничего не продано.',
   'Paintings that have found homes. Browse for atmosphere &mdash; or write to commission something in a similar mood.':
     'Картины, которые уже нашли свой дом. Смотрите ради настроения или напишите, чтобы заказать что-то похожее.',
   // footer
   'Newsletter': 'Рассылка', 'New work, seasonally. No spam.': 'Новые работы раз в сезон. Без спама.',
-  'Browse': 'Разделы', 'Studio': 'Мастерская', 'FAQ &amp; Shipping': 'Вопросы и доставка', 'Contact': 'Написать',
+  'Browse': 'Разделы', 'Studio': 'Мастерская', 'Contact': 'Написать',
   'Original Paintings': 'оригинальные картины', 'Site footer': 'Подвал сайта',
 };
 function t(s, ...args) {
@@ -3488,7 +3486,7 @@ function openModal(id, opts) {
   const collectionsHTML = (p.collections || []).length
     ? `<div class="modal-collections">${(p.collections || []).map(c =>
         CARD_TAGS.includes(c.toLowerCase())
-          ? `<button class="chip" type="button" onclick="closeModal(true);showPage('${cardPage(p)}', { replace: true })">${t(isPostcard(p) ? 'Postcards' : 'Greeting cards')}</button>`
+          ? `<button class="chip" type="button" onclick="closeModal(true);showPage('${cardPage(p)}', { replace: true })">${t(isPostcard(p) ? 'Postcards' : 'Greeting Cards')}</button>`
           : isCard(p) ? ''
           : `<button class="chip" type="button" onclick="closeModal(true);showPage('collection:${encodeURIComponent(c)}', { replace: true })">${collLabel(c)}</button>`
       ).join('')}</div>`
@@ -4036,7 +4034,7 @@ function renderHero() {
           const page = 'collection:' + encodeURIComponent(name);
           return `<a href="/${hashForPage(page)}" onclick="event.preventDefault(); showPage('${page}');">${collLabel(name)}</a>`;
         }).join('')}
-        <a href="/#paintings" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a>
+        <a href="/#paintings" onclick="event.preventDefault(); showPage('paintings');">${t('All Paintings')}</a>
       </div>`
     : '';
 
@@ -4080,13 +4078,13 @@ function renderHome() {
       <div class="section-inner">
         <div class="section-title">
           <span class="eyebrow">${t('Selected works')}</span>
-          <h2>${t('Recent paintings')}</h2>
+          <h2>${t('Recent Paintings')}</h2>
         </div>
         <div class="home-recent">
           ${featured.map(cardHTML).join('')}
         </div>
         <div style="margin-top: 2rem; text-align: center;">
-          <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('See all paintings')}</a>
+          <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('All Paintings')}</a>
         </div>
       </div>
     </section>
@@ -4308,7 +4306,7 @@ function renderPaintings() {
   return `
     <div class="collection-header">
       <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
-      <h1>${t('All paintings')}</h1>
+      <h1>${t('All Paintings')}</h1>
       <p>${SITE.strings.worksIntro}</p>
     </div>
     ${body}
@@ -4324,13 +4322,13 @@ function renderRecent() {
   return `
     <div class="collection-header">
       <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
-      <h1>${t('Recent')}</h1>
+      <h1>${t('Recent Paintings')}</h1>
       <p>${t('The latest from the studio.')}</p>
     </div>
     <section><div class="section-inner">
       <div class="gallery-grid" data-masonry>${items.map(cardHTML).join('')}</div>
       <div style="margin-top: 2.5rem; text-align: center;">
-        <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a>
+        <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('All Paintings')}</a>
       </div>
     </div></section>
     ${renderContactSection()}
@@ -4518,7 +4516,7 @@ function renderCollectionDetail(name) {
           ${items.length ? items.map(cardHTML).join('') : `
             <div style="text-align:center;padding:2.5rem 1rem;grid-column:1/-1;">
               <p style="color:var(--text-muted);font-family:var(--font-body);margin-bottom:1rem;">${t('No paintings in this collection yet.')}</p>
-              <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('See all paintings &rarr;')}</a>
+              <a href="/#paintings" class="link link-arrow" onclick="event.preventDefault(); showPage('paintings');">${t('All Paintings')} &rarr;</a>
             </div>`}
         </div>
       </div>
@@ -4552,7 +4550,7 @@ function renderFAQ() {
   return `
     <div class="collection-header">
       <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
-      <h1>${t('FAQ &amp; shipping')}</h1>
+      <h1>${t('FAQ')}</h1>
       <p>${t('Everything about ordering, shipping, returns, and care.')}</p>
     </div>
     <section style="padding-top: 1rem;">
@@ -4585,7 +4583,7 @@ function renderPastWork() {
   return `
     <div class="collection-header">
       <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
-      <h1>${t('Past work')}</h1>
+      <h1>${t('Past Work')}</h1>
       <p>${t('Paintings that have found homes. Browse for atmosphere &mdash; or write to commission something in a similar mood.')}</p>
     </div>
     <section style="padding-top: 1rem;">
@@ -4602,7 +4600,7 @@ function renderPastWork() {
 function pageTitleFor(page) {
   const SUFFIX = SITE.name;
   if (page === 'home')        return `${SUFFIX} — ${t('Original Paintings')}`;
-  if (page === 'recent')      return `${t('Recent')} · ${SUFFIX}`;
+  if (page === 'recent')      return `${t('Recent Paintings')} · ${SUFFIX}`;
   if (page === 'paintings')   return `${t('All Paintings')} · ${SUFFIX}`;
   if (page === 'cards')       return `${t('Greeting Cards')} · ${SUFFIX}`;
   if (page === 'postcards')   return `${t('Postcards')} · ${SUFFIX}`;
@@ -4729,7 +4727,7 @@ function renderPaintingPage(p) {
   const crumbColl = n.c ? ` <span aria-hidden="true">/</span> <a href="/${hashForPage('collection:' + encodeURIComponent(n.c))}" onclick="event.preventDefault(); showPage('collection:${encodeURIComponent(n.c)}')">${collLabel(n.c)}</a>` : '';
   const crumbs = `<div class="pp-crumbs" role="navigation" aria-label="${t('Breadcrumb')}">
       ${card ? `<a href="/#${cardPage(p)}" onclick="event.preventDefault(); showPage('${cardPage(p)}')">${cardPageLabel(p)}</a>`
-             : `<a href="/#paintings" onclick="event.preventDefault(); showPage('paintings')">${t('All paintings')}</a>`}${crumbColl}
+             : `<a href="/#paintings" onclick="event.preventDefault(); showPage('paintings')">${t('All Paintings')}</a>`}${crumbColl}
       <span aria-hidden="true">/</span> <span aria-current="page">${p.title}</span></div>`;
 
   const prevNext = (n.prev && n.next) ? `<div class="pp-prevnext">
@@ -4900,10 +4898,10 @@ function renderFooter() {
         <div class="footer-col">
           <h4>${t('Browse')}</h4>
           <ul>
-            <li><a href="/#recent" onclick="event.preventDefault(); showPage('recent');">${t('Recent')}</a></li>
+            <li><a href="/#recent" onclick="event.preventDefault(); showPage('recent');">${t('Recent Paintings')}</a></li>
             <li><a href="/#collections" onclick="event.preventDefault(); showPage('collections');">${t('Collections')}</a></li>
-            <li><a href="/#paintings" onclick="event.preventDefault(); showPage('paintings');">${t('All paintings')}</a></li>
-            <li><a href="/#cards" onclick="event.preventDefault(); showPage('cards');">${t('Greeting cards')}</a></li>
+            <li><a href="/#paintings" onclick="event.preventDefault(); showPage('paintings');">${t('All Paintings')}</a></li>
+            <li><a href="/#cards" onclick="event.preventDefault(); showPage('cards');">${t('Greeting Cards')}</a></li>
             ${CARDS.some(isPostcard) ? `<li><a href="/#postcards" onclick="event.preventDefault(); showPage('postcards');">${t('Postcards')}</a></li>` : ''}
             <li><a href="/#past" onclick="event.preventDefault(); showPage('past');">${t('Past Work')}</a></li>
           </ul>
@@ -4912,7 +4910,7 @@ function renderFooter() {
           <h4>${t('Studio')}</h4>
           <ul>
             <li><a href="/#about" onclick="event.preventDefault(); showPage('about');">${t('About')}</a></li>
-            <li><a href="/#faq" onclick="event.preventDefault(); showPage('faq');">${t('FAQ &amp; Shipping')}</a></li>
+            <li><a href="/#faq" onclick="event.preventDefault(); showPage('faq');">${t('FAQ')}</a></li>
             <li><a href="#contact" onclick="return openContact(event)">${t('Contact')}</a></li>
             ${instagramLink}
           </ul>
