@@ -1821,24 +1821,38 @@ section.works-chapter:not(:has(~ section.works-chapter)) { padding-bottom: 6rem;
   border-top: none;
 }
 
-/* --- About Full --- */
-.about-full { max-width: var(--max-w-text); margin: 0 auto; }
-
-.about-full .lede {
-  font-family: var(--font-brand);
-  font-size: 1.45rem;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--text);
-  margin-bottom: 2rem;
+/* --- About (#34, Sveta chose option A, 2026-12-15) ---
+   The studio photo, uncropped, stands left of the whole story and stays in
+   view; the intro and "On painting" share one text column, one text size.
+   Narrower screens: one column, the photo between the two texts. */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 36rem);
+  column-gap: 4.5rem;
+  align-items: start;
 }
-
-.about-full p {
+.about-grid > .about-photo { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 6rem; background: var(--surface-alt); }
+.about-grid > .about-intro, .about-grid > .about-process { grid-column: 2; }
+.about-grid:not(:has(.about-photo)) { grid-template-columns: minmax(0, 36rem); }
+.about-grid:not(:has(.about-photo)) > * { grid-column: 1; }
+.about-photo img { display: block; width: 100%; height: auto; }
+.about-grid p {
   font-family: var(--font-body);
   font-size: 1.05rem;
   line-height: 1.8;
   color: var(--text-secondary);
   margin-bottom: 1.2rem;
+}
+.about-process .section-title { display: block; margin: 3rem 0 1.5rem; }
+.about-process .section-title .eyebrow { display: block; margin-bottom: 0.5rem; }
+.about-process .section-title h2 { font-size: 2rem; }
+section.about-section { padding-top: 0; }
+@media (max-width: 1023px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-grid > * { grid-column: 1 !important; grid-row: auto !important; }
+  .about-grid > .about-photo { position: static; order: 2; margin-top: 1rem; }
+  .about-grid > .about-intro { order: 1; }
+  .about-grid > .about-process { order: 3; }
 }
 
 /* --- Footer (editorial multi-column) --- */
@@ -4221,10 +4235,14 @@ function renderTestimonialsSection() {
     </section>`;
 }
 
-function renderProcessSection() {
-  // A Drive link or a full URL, or a path next to index.html (images/…).
+// The studio photo: a Drive link or a full URL, or a path next to index.html (images/…).
+function studioPhotoURL() {
   const raw = SITE_DATA.artist.studioPhotoUrl || '';
-  const photo = driveImageURL(raw) || (/^[\w./-]+\.(jpe?g|png|webp)$/i.test(raw) ? raw : '');
+  return driveImageURL(raw) || (/^[\w./-]+\.(jpe?g|png|webp)$/i.test(raw) ? raw : '');
+}
+
+function renderProcessSection() {
+  const photo = studioPhotoURL();
   const imageHTML = photo
     ? `<div class="process-image" style="padding:0; background:var(--surface-alt);"><img src="${photo}" alt="${SITE.strings.studioAlt}" loading="lazy" style="width:100%; height:100%; object-fit:cover;"></div>`
     : '';
@@ -4583,18 +4601,27 @@ function renderCollectionDetail(name) {
 function renderAbout() {
   // Statement in Sveta's own words: texts/about.txt → [about]. Edit only on her say.
   const paras = textParas('about', 'about');
-
+  const photo = studioPhotoURL();
   return `
     <div class="collection-header">
       <a href="/#home" class="back-link" onclick="event.preventDefault(); showPage('home');">${t('&larr; Back')}</a>
       <h1>${t('About')}</h1>
     </div>
-    <section style="padding-top: 0;">
-      <div class="section-inner about-full reveal">
-        ${paras.join('\n')}
+    <section class="about-section">
+      <div class="section-inner about-grid">
+        ${photo ? `<div class="about-photo"><img src="${photo}" alt="${SITE.strings.studioAlt}" loading="lazy"></div>` : ''}
+        <div class="about-intro reveal">
+          ${paras.join('\n')}
+        </div>
+        <div class="about-process reveal">
+          <div class="section-title">
+            <span class="eyebrow">${t('Process')}</span>
+            <h2>${t('On painting')}</h2>
+          </div>
+          ${textParas('home', 'on painting').join('\n')}
+        </div>
       </div>
     </section>
-    ${renderProcessSection()}
     ${renderExhibitionsSection()}
     ${renderContactSection()}
   `;
